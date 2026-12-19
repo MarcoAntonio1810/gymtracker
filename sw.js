@@ -1,8 +1,8 @@
 /* Service worker de GymTracker: deja la app y las imágenes guardadas para usarla sin internet. */
-const VERSION = '20261218-133234f2';
+const VERSION = '20261218-635e8999';
 const CORE = 'gym-core-' + VERSION;
 const IMG = 'gym-img-v1';
-const ARCHIVOS = ["./", "index.html", "motor.js?v=20261218-133234f2", "manifest.webmanifest", "icons/icon-192.png", "icons/icon-512.png", "icons/apple-touch-icon.png", "icons/favicon-32.png", "fuentes/archivo-latin-ext.woff2", "fuentes/archivo-latin.woff2"];
+const ARCHIVOS = ["./", "index.html", "motor.js?v=20261218-635e8999", "manifest.webmanifest", "icons/icon-192.png", "icons/icon-512.png", "icons/apple-touch-icon.png", "icons/favicon-32.png", "fuentes/archivo-latin-ext.woff2", "fuentes/archivo-latin.woff2"];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CORE).then((c) => c.addAll(ARCHIVOS)).then(() => self.skipWaiting()));

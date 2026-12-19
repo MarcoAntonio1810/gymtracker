@@ -3816,7 +3816,12 @@ function escaparHtml_(s) {
   function sinRed(fn) {
     estado.enLinea = false;
     emitir();
-    return { ok: false, error: 'Necesitas internet para ' + (QUE_NECESITA_RED[fn] || 'esto') + '.', code: 'SIN_RED' };
+    const que = QUE_NECESITA_RED[fn] || 'esto';
+    if (!sinRedForzada && g.navigator.onLine !== false) {
+      // Hay internet pero el servidor no contestó como se espera (caído, o Apps Script sin la versión nueva).
+      return { ok: false, error: 'No se pudo conectar con el servidor para ' + que + '. Intenta en un momento.', code: 'SIN_RED' };
+    }
+    return { ok: false, error: 'Necesitas internet para ' + que + '.', code: 'SIN_RED' };
   }
 
   function local(fn, args) {
