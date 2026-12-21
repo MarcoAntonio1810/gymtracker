@@ -936,6 +936,25 @@
   .frecuentes .lbl { display: block; font-size: 14px; font-weight: 600; margin-bottom: 6px; }
   .nutri-inicio:empty { display: none; }
   .nutri-inicio { margin-top: 10px; }
+
+  /* ---------- Panel del día y Mi gym ---------- */
+  .panel-dia > p { margin: 14px 0 10px; }
+  .panel-dia-cab { display: grid; grid-template-columns: 64px 1fr; gap: 14px; align-items: center; padding: 10px 12px; background: var(--surface); border-radius: var(--r); }
+  .panel-dia-cab .emo { width: 64px; height: 64px; display: grid; place-items: center; border-radius: 50%; background: var(--bg); overflow: hidden; }
+  .panel-dia-cab .emo .cuerpo { height: 58px; width: auto; }
+  .panel-dia-cab .emo .gi { width: 30px; height: 30px; color: var(--muted); }
+  .panel-dia-cab b { display: block; font-size: 18px; }
+  .panel-dia-cab small { color: var(--muted); }
+  .panel-dia .bloqueo { display: flex; align-items: center; gap: 6px; }
+  button.link-btn { background: transparent; color: var(--ink); width: 100%; margin-top: 6px; display: flex; align-items: center; justify-content: center; gap: 8px; font-weight: 600; }
+  .tl-ayuda { text-align: center; margin-top: 4px; }
+  .tl-btn { -webkit-touch-callout: none; user-select: none; -webkit-user-select: none; touch-action: manipulation; }
+  .tabs-gym { margin: 4px 0 12px; }
+  .plegable > summary .icon:first-child { color: var(--accent); }
+  .scroll-seg { display: flex; overflow-x: auto; scrollbar-width: none; }
+  .scroll-seg label { flex: none; }
+  .lib-tools .scroller { display: flex; flex-wrap: nowrap; overflow-x: auto; gap: 6px; scrollbar-width: none; }
+  .lib-tools .scroller .tag { flex: none; }
 </style>
 
   </head>
@@ -955,8 +974,8 @@
     <div id="toast" role="status" aria-live="polite"></div>
     <div id="loader" hidden></div>
     <div id="modal-root"></div>
-    <script>window.GYM_CONFIG = {"api": "https://script.google.com/macros/s/AKfycbwtID9_x3pXaHiZ3Is3E4W7thsRwyJ_sRuGHjNi89bUq7JqKnKTFtA21WZnbEZtS9xGog/exec", "version": "20261220-bd79e962"};</script>
-<script src="motor.js?v=20261220-bd79e962"></script>
+    <script>window.GYM_CONFIG = {"api": "https://script.google.com/macros/s/AKfycbwtID9_x3pXaHiZ3Is3E4W7thsRwyJ_sRuGHjNi89bUq7JqKnKTFtA21WZnbEZtS9xGog/exec", "version": "20261220-f62aa9af"};</script>
+<script src="motor.js?v=20261220-f62aa9af"></script>
 <script>
 'use strict';
 {
@@ -1269,7 +1288,7 @@ function abrirModal(titulo, contenido) {
         h('button', { type: 'button', class: 'icon-btn', onclick: cerrar, 'aria-label': 'Cerrar' }, icon('x'))),
       typeof contenido === 'function' ? contenido(cerrar) : contenido));
   root.replaceChildren(bg);
-  const primero = root.querySelector('input, select, textarea');
+  const primero = root.querySelector('.panel-dia') ? null : root.querySelector('input, select, textarea');
   if (primero) primero.focus();
   return cerrar;
 }
@@ -2482,7 +2501,6 @@ function vistaProgreso() {
     montar(
       h('h1', null, 'Progreso'),
       seccionConstancia(tab.constancia),
-      seccionLogros(tab.logros),
       seccion('Peso corporal', cabecera, opcionesCuerpo.length > 1 && tab.peso.length >= 2 ? selCuerpo : null, zonaCuerpo,
         mesAMes(tab.mensual),
         h('button', { type: 'button', style: 'margin-top:14px', onclick: abrirMedicion }, icon('plus'), 'Registrar medición')),
@@ -2597,6 +2615,27 @@ function seccionLogros(logros) {
   filtro.addEventListener('change', (ev) => pintar(ev.target.value));
   pintar('todos');
   return seccion(`Logros · ${hechos} de ${logros.length}`, filtro, lista);
+}
+
+/** Logros en Perfil: contraídos; se cargan al abrirlos. */
+function seccionLogrosPerfil() {
+  const cuerpo = h('div', { class: 'logros-perfil' }, h('p', { class: 'muted small' }, 'Cargando…'));
+  const det = h('details', { class: 'plegable' }, h('summary', null, icon('trophy'), 'Logros', h('small', { class: 'cuenta-logros' }), icon('chevron', 'chev')), cuerpo);
+  let cargado = false;
+  const cargar = async () => {
+    if (cargado) return;
+    cargado = true;
+    try {
+      const tab = await api('apiTablero', S.token);
+      const sec = seccionLogros(tab.logros);
+      const hechos = (tab.logros || []).filter((l) => l.logrado).length;
+      det.querySelector('.cuenta-logros').textContent = tab.logros && tab.logros.length ? ` · ${hechos} de ${tab.logros.length}` : '';
+      if (sec) { const t = sec.querySelector('.section-head'); if (t) t.remove(); }
+      cuerpo.replaceChildren(sec || h('p', { class: 'muted small' }, 'Todavía no hay logros.'));
+    } catch (e) { cargado = false; cuerpo.replaceChildren(h('p', { class: 'muted small' }, 'No se pudieron cargar.')); }
+  };
+  det.addEventListener('toggle', () => { if (det.open) cargar(); });
+  return det;
 }
 
 function mesAMes(mensual) {
@@ -3266,10 +3305,10 @@ function lineaSemana(dias, opts) {
     const sel = opts.seleccion === d.dia;
     const estado = d.hoy ? (est === 'hoy' ? '' : TEXTO_ESTADO[est]) : TEXTO_ESTADO[est];
     return h('li', { class: `tl-dia ${i % 2 ? 'der' : 'izq'} ${est}${d.hoy ? ' es-hoy' : ''}${sel ? ' sel' : ''}${bloqueado ? ' bloqueado' : ''}` },
-      h('button', {
+      (opts.editar ? (x) => x : (x) => alPresionar(x, () => opts.alTocar(d)))(h('button', {
         type: 'button', class: 'tl-btn', disabled: bloqueado, 'aria-pressed': opts.editar ? String(sel) : null,
         'aria-label': `${nombreDiaLargo(d.dia)} ${Number(d.fecha.slice(8))}${d.hoy ? ', hoy' : ''}: ${v.nombre}${estado ? '. ' + estado : ''}${bloqueado ? '. No se puede mover' : ''}`,
-        onclick: () => opts.alTocar(d),
+        onclick: opts.editar ? () => opts.alTocar(d) : null,
       },
       h('span', { class: 'tl-label' },
         h('span', { class: 'd' }, `${DIA_CORTO[d.dia]} ${Number(d.fecha.slice(8))}`, d.hoy ? h('em', null, 'Hoy') : null),
@@ -3277,7 +3316,7 @@ function lineaSemana(dias, opts) {
         estado ? h('small', null, estado) : null),
       h('span', { class: 'tl-nodo', 'aria-hidden': 'true' },
         cuerpoDia(v.grupos),
-        est === 'hecho' ? h('span', { class: 'badge ok' }, icon('check')) : bloqueado ? h('span', { class: 'badge' }, icon('lock')) : null)));
+        est === 'hecho' ? h('span', { class: 'badge ok' }, icon('check')) : bloqueado ? h('span', { class: 'badge' }, icon('lock')) : null))));
   }));
 }
 
@@ -3326,7 +3365,8 @@ function pintarSemana(sem, editar) {
     h('div', { class: 'sem-head' }, h('h1', null, 'Tu semana'), h('span', { class: 'muted' }, rangoSemana(sem))),
     hero,
     h('p', { class: 'sem-meta' }, `${hechos} de ${planeados} entrenamientos hechos`, sem.modo === 'auto' ? ' · semana automática' : ''),
-    lineaSemana(sem.dias, { alTocar: abrirDia }),
+    lineaSemana(sem.dias, { alTocar: abrirPanelDia }),
+    h('p', { class: 'note tl-ayuda' }, 'Toca un día para elegir qué harás o registrar lo que hiciste.'),
     proponer && finDeSemana ? h('div', { class: 'alert info proxima' }, icon('calendar'), h('div', { class: 'body' },
       h('b', null, 'Ya viene otra semana. '), 'Tu coach te arma la siguiente con lo que entrenaste, tu fatiga y tus notas; tú la ajustas antes de guardarla.',
       h('button', { type: 'button', class: 'dark small-btn', onclick: proponer }, 'Armar mi próxima semana'))) : null,
@@ -3335,7 +3375,6 @@ function pintarSemana(sem, editar) {
       proponer && !finDeSemana ? h('button', { type: 'button', class: 'secondary', onclick: proponer }, icon('chat'), 'Que el coach arme mi semana') : null),
     sem.modo === 'auto' ? h('p', { class: 'note' }, 'Es la semana que te sugiere la app. Si la reacomodas, quedan fijos los días que elijas.') : null,
     sem.fatiga ? tarjetaFatiga(sem.fatiga) : null,
-    bibliotecaSeccion(S.cat),
     burbujaCoach(() => 'Está viendo su semana: ' + textoSemanaIA(sem) + '. ' + (sem.fatiga ? textoFatigaIA(sem.fatiga) : ''),
       ['¿Está bien armada mi semana?', '¿Por qué tengo músculos en rojo?', '¿Qué hago si hoy no puedo ir?']));
 }
@@ -3431,6 +3470,137 @@ function pintarEdicionSemana(sem, ed) {
     const nodo = document.querySelector('.tl-dia.sel');
     if (nodo) nodo.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
   }
+}
+
+/* ------------------------------ Panel de un día (tocar o mantener presionado) ------------------------------ */
+function claveDe(grupos) {
+  const orden = S.inicio.semana.grupos.map(([g]) => g);
+  const gs = orden.filter((g) => grupos.includes(g));
+  return gs.length ? 'g:' + gs.join('+') : 'descanso';
+}
+
+/** Chips para elegir grupos (máximo de grupos de fuerza por día, el cardio no cuenta). */
+function selectorGrupos(sel, alCambiar) {
+  const cfg = S.inicio.semana;
+  const caja = h('div', { class: 'chips-g' });
+  const pintar = () => caja.replaceChildren(...cfg.grupos.map(([g, nom]) => h('button', {
+    type: 'button', class: 'chip-g', 'aria-pressed': String(sel.includes(g)),
+    onclick: () => {
+      const tiene = sel.includes(g);
+      const fuerza = sel.filter((x) => x !== 'cardio').length;
+      if (!tiene && g !== 'cardio' && fuerza >= cfg.maxGrupos) { toast(`Máximo ${cfg.maxGrupos} grupos por día.`, true); return; }
+      const nuevo = tiene ? sel.filter((x) => x !== g) : cfg.grupos.map(([x]) => x).filter((x) => sel.includes(x) || x === g);
+      sel.splice(0, sel.length, ...nuevo);
+      pintar();
+      if (alCambiar) alCambiar(sel);
+    },
+  }, nom)));
+  pintar();
+  return caja;
+}
+
+/** Guarda en tu semana lo que harás un día (cambia ese día de la semana desde ahora). */
+async function guardarDiaSemana(dia, grupos) {
+  const u = S.inicio.usuario;
+  const sp = u.splitPersonalizado;
+  const dias = sp && sp.modo === 'grupos' && sp.dias ? Object.assign({}, sp.dias) : Object.fromEntries(S.semana.dias.map((d) => [d.dia, d.grupos.slice()]));
+  dias[dia] = grupos.slice();
+  if (!Object.values(dias).some((g) => g.length)) throw new Error('Deja al menos un día para entrenar.');
+  await api('apiGuardarPerfil', S.token, { splitPersonalizado: { modo: 'grupos', dias } });
+  await refrescarInicio();
+  S.semana = await api('apiSemana', S.token);
+}
+
+function abrirPanelDia(d) {
+  if (!d) return;
+  const est = estadoDia(d);
+  const v = vistaDeDia(d);
+  const titulo = `${nombreDiaLargo(d.dia)} ${Number(d.fecha.slice(8))}${d.hoy ? ' · hoy' : ''}`;
+  const repintar = () => pintarSemana(S.semana, null);
+  abrirModal(titulo, (cerrar) => {
+    const cab = h('div', { class: 'panel-dia-cab' }, h('span', { class: 'emo' }, cuerpoDia(v.grupos)),
+      h('div', null, h('b', null, v.nombre), h('small', null, TEXTO_ESTADO[est] || (d.pasado ? 'Ya pasó' : 'Te toca'))));
+
+    // Ya entrenaste ese día: se ve, no se cambia.
+    if (d.sesion && (d.sesion.completada || d.pasado)) {
+      return h('div', { class: 'panel-dia' }, cab,
+        h('p', { class: 'note bloqueo' }, icon('lock'), ' Ya lo registraste. Lo que hiciste no se puede cambiar.'),
+        h('div', { class: 'btns' }, h('button', { type: 'button', class: 'dark', onclick: () => { cerrar(); abrirDia(d); } }, 'Ver lo que hiciste')));
+    }
+    // Hoy, con entrenamiento empezado.
+    if (d.hoy && d.sesion) {
+      return h('div', { class: 'panel-dia' }, cab,
+        h('div', { class: 'btns' }, h('button', { type: 'button', class: 'dark', onclick: () => { cerrar(); vistaHoy(); } }, 'Continuar entrenamiento')));
+    }
+    const sel = (d.grupos || []).slice();
+    const resumen = h('p', { class: 'note' });
+    const pintarResumen = () => { resumen.textContent = sel.length ? `Elegiste: ${nombreGrupos(sel).toLowerCase()}.` : 'Sin grupos: descanso.'; };
+    pintarResumen();
+    const chips = selectorGrupos(sel, pintarResumen);
+
+    // Un día que ya pasó sin entrenamiento: registrar lo que hiciste.
+    if (d.pasado) {
+      const min = inputNum('minPasado', S.inicio.usuario.minutosSesion || 60, { min: 10, max: 240, step: 5 });
+      return h('div', { class: 'panel-dia' }, cab,
+        h('p', null, '¿Entrenaste este día y no lo anotaste? Elige qué hiciste.'),
+        chips, resumen,
+        campo('Minutos', min),
+        h('div', { class: 'btns' },
+          h('button', { type: 'button', class: 'secondary', onclick: cerrar }, 'No fui'),
+          h('button', { type: 'button', class: 'dark', onclick: accion(async () => {
+            if (!sel.length) throw new Error('Elige qué entrenaste.');
+            S.semana = await api('apiRegistrarDiaPasado', S.token, d.fecha, sel, min.value);
+            cerrar();
+            toast(`Listo: ${nombreDiaLargo(d.dia).toLowerCase()} quedó registrado`);
+            repintar();
+          }) }, 'Lo hice')),
+        h('p', { class: 'note' }, 'Se guarda sin series: cuenta para tu semana y tu racha. Ya registrado, no se puede cambiar.'));
+    }
+    // Hoy sin empezar.
+    if (d.hoy) {
+      return h('div', { class: 'panel-dia' }, cab,
+        h('p', null, '¿Qué vas a entrenar hoy?'), chips, resumen,
+        h('div', { class: 'btns' },
+          h('button', { type: 'button', class: 'secondary', onclick: accion(async () => {
+            await guardarDiaSemana(d.dia, sel);
+            cerrar();
+            toast(`Guardado: los ${nombreDiaLargo(d.dia).toLowerCase()} serán ${sel.length ? nombreGrupos(sel).toLowerCase() : 'descanso'}`);
+            repintar();
+          }) }, 'Guardar en mi semana'),
+          h('button', { type: 'button', class: 'dark', onclick: () => {
+            if (!sel.length) { toast('Elige qué entrenar.', true); return; }
+            cerrar();
+            S.ent = { dia: claveDe(sel), minutos: 0 };
+            vistaHoy(true);
+          } }, 'Entrenar esto hoy')));
+    }
+    // Un día que viene.
+    return h('div', { class: 'panel-dia' }, cab,
+      h('p', null, '¿Qué vas a hacer este día?'), chips, resumen,
+      h('div', { class: 'btns' },
+        h('button', { type: 'button', class: 'secondary', onclick: () => { cerrar(); vistaPreviaDia(Object.assign({}, d, { grupos: sel.slice(), clave: claveDe(sel), nombre: sel.length ? nombreGrupos(sel) : 'Descanso' })); } }, 'Ver la rutina'),
+        h('button', { type: 'button', class: 'dark', onclick: accion(async () => {
+          await guardarDiaSemana(d.dia, sel);
+          cerrar();
+          toast(`Guardado: los ${nombreDiaLargo(d.dia).toLowerCase()} serán ${sel.length ? nombreGrupos(sel).toLowerCase() : 'descanso'}`);
+          repintar();
+        }) }, 'Guardar')),
+      h('button', { type: 'button', class: 'link-btn', onclick: () => { cerrar(); pintarSemana(S.semana, { sel: d.dia }); } }, icon('sliders'), 'Intercambiar con otro día'));
+  });
+}
+
+/** Tocar o mantener presionado: lo mismo, sin salir de la pantalla. */
+function alPresionar(boton, fn) {
+  let t = null, largo = false;
+  const quitar = () => { clearTimeout(t); t = null; };
+  boton.addEventListener('pointerdown', () => {
+    largo = false;
+    t = setTimeout(() => { largo = true; if (navigator.vibrate) navigator.vibrate(12); fn(); }, 450);
+  });
+  ['pointerup', 'pointerleave', 'pointercancel'].forEach((e) => boton.addEventListener(e, quitar));
+  boton.addEventListener('contextmenu', (e) => e.preventDefault());
+  boton.addEventListener('click', (e) => { if (largo) { e.preventDefault(); largo = false; return; } fn(); });
+  return boton;
 }
 
 /** Al tocar un día: hoy abre la rutina; uno pasado, lo que hiciste; uno futuro, lo que te tocará. */
@@ -3721,7 +3891,6 @@ function pintarPlan(hoy) {
       h('div', { class: 'cardio-row' }, pic(p.cardio.ejercicioId ? ejercicioPorId(p.cardio.ejercicioId).imagenes[0] : null, ''),
         h('span', { class: 't' }, h('b', null, `Cardio: ${p.cardio.nombre}`),
           h('span', { class: 'meta' }, p.cardio.min ? `${p.cardio.min} min · ${p.cardio.intensidad}. ${p.cardio.texto}` : 'Hoy no alcanza el tiempo para cardio.')))),
-    bibliotecaSeccion(S.cat),
     burbujaCoach(() => 'Está viendo su rutina de hoy. ' + textoPlanIA(p.nombre, p.ejercicios), chipsEjercicios(p.ejercicios)));
 }
 
@@ -3778,7 +3947,6 @@ function pintarDescanso(hoy) {
     h('div', { class: 'plan-ctrl' },
       campo('¿Quieres entrenar de todos modos?', selectorDia('', '', (v) => { S.ent.dia = v; vistaHoy(); })),
       h('p', { class: 'note' }, 'Puedes reacomodar tu semana desde "Tu semana".')),
-    bibliotecaSeccion(S.cat),
     burbujaCoach('Hoy es su día de descanso.', ['¿Qué hago en mi día de descanso?', '¿Está bien entrenar hoy de todos modos?']));
   document.getElementById('f-diaRutina').prepend(h('option', { value: '', selected: true }, 'Elige qué entrenar'));
   document.getElementById('f-diaRutina').value = '';
@@ -4174,8 +4342,7 @@ function pintarTerminado(ses, resumen) {
           h('span', { class: 'meta' }, hs.map((s) => (it.sinPeso ? `${s.reps} reps` : `${fmt(s.peso)} kg × ${s.reps}`)).join(' · ')));
       }),
       ses.cardio.min ? h('li', null, h('b', null, `Cardio: ${ses.cardio.nombre}`), h('span', { class: 'meta' }, `${ses.cardio.min} min`)) : null),
-      h('p', { class: 'note' }, 'La próxima vez la app te sugerirá el peso según lo que hiciste hoy.')),
-    bibliotecaSeccion(S.cat));
+      h('p', { class: 'note' }, 'La próxima vez la app te sugerirá el peso según lo que hiciste hoy.')));
 }
 
 /* --------- Biblioteca --------- */
@@ -4214,17 +4381,29 @@ function bibliotecaSeccion(cat) {
 }
 
 /* ------------------------------ Mi gimnasio ------------------------------ */
-function vistaGimnasio() {
+function vistaGimnasio(tab) {
+  if (tab) S.tabGym = tab;
+  const t = S.tabGym || 'gym';
   tarea(async () => {
-    const eq = await equipos();
-    const editor = editorEquipos(eq, async (ids) => {
-      const n = await api('apiGuardarEquipos', S.token, ids);
-      toast(`Guardado: ${n} aparatos y equipos.`);
-      await refrescarInicio();
-    }, null, 'Guardar cambios', 'dark');
-    montar(h('h1', null, 'Mi gimnasio'),
-      h('p', { class: 'lead' }, 'Tu rutina solo usará lo que marques. Toca el ícono de información para ver cada aparato y agregar una foto del de tu gym.'),
-      editor);
+    const [eq] = await Promise.all([equipos(), catalogo()]);
+    const pestañas = segmentado('tabGym', [['gym', 'Mi gym'], ['ejercicios', 'Ejercicios']], t, true);
+    pestañas.classList.add('tabs-gym');
+    pestañas.addEventListener('change', (ev) => vistaGimnasio(ev.target.value));
+    let cuerpo;
+    if (t === 'ejercicios') {
+      cuerpo = [h('p', { class: 'lead' }, 'Los ejercicios que puedes hacer dependen del equipo que marcaste en "Mi gym". Si no tienes el aparato, ese ejercicio no entra en tu rutina y se usa otro.'),
+        bibliotecaSeccion(S.cat)];
+    } else {
+      const editor = editorEquipos(eq, async (ids) => {
+        const n = await api('apiGuardarEquipos', S.token, ids);
+        S.cat = null;
+        toast(`Guardado: ${n} aparatos y equipos.`);
+        await refrescarInicio();
+      }, null, 'Guardar cambios', 'dark');
+      cuerpo = [h('p', { class: 'lead' }, 'Tu rutina solo usará lo que marques. Toca el ícono de información para ver cada aparato y agregar una foto del de tu gym.'), editor];
+    }
+    montar(h('button', { type: 'button', class: 'link-back', onclick: () => irA('perfil') }, icon('chevron', 'izq'), 'Perfil'),
+      h('h1', null, 'Mi gym'), pestañas, cuerpo);
   }).catch(() => {});
 }
 
@@ -4266,7 +4445,10 @@ function vistaPerfil() {
   montar(
     h('h1', null, 'Perfil'),
     h('p', { class: 'lead' }, `@${u.usuario} · ${S.opc.sexo[u.sexo]}`),
-    h('div', { class: 'menu' }, fila('building', 'Mi gym y equipo', () => irA('gimnasio'))),
+    h('div', { class: 'menu' },
+      fila('building', 'Mi gym', () => { S.tabGym = 'gym'; irA('gimnasio'); }),
+      fila('dumbbell', 'Ejercicios', () => { S.tabGym = 'ejercicios'; irA('gimnasio'); })),
+    seccionLogrosPerfil(),
     seccion('Datos personales', datos),
     seccion('Entrenamiento', entreno),
     seccion('Mi semana', editorSemana(u)),

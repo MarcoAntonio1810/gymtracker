@@ -1995,6 +1995,36 @@ function apiSesion(token, sesionId) {
   });
 }
 
+/**
+ * Registrar lo que hiciste un día que ya pasó y en el que no anotaste nada (sin series: solo qué entrenaste y cuánto).
+ * Si ese día ya tiene entrenamiento, no se cambia. Hasta 14 días atrás.
+ */
+const DIAS_CORREGIR = 14;
+function apiRegistrarDiaPasado(token, fecha, grupos, minutos) {
+  return responder_(function () {
+    const u = usuarioDeToken_(token);
+    const hoy = hoy_();
+    fecha = fecha_(fecha, 'La fecha');
+    if (fecha >= hoy) throw new AppError('Solo puedes registrar días que ya pasaron. Para hoy, empieza tu entrenamiento.');
+    if (diasEntre_(fecha, hoy) > DIAS_CORREGIR) throw new AppError('Solo puedes corregir los últimos ' + DIAS_CORREGIR + ' días.');
+    const gs = normalizarGrupos_(Array.isArray(grupos) ? grupos : []);
+    if (!gs.length) throw new AppError('Elige qué entrenaste.');
+    const min = minutos ? num_(minutos, 10, 240, 'Los minutos') : (u.minutosSesion || 60);
+    return Db.withLock(function () {
+      if (sesionDeHoy_(u.userId, fecha)) throw new AppError('Ese día ya tiene un entrenamiento y no se puede cambiar.');
+      const cardio = gs.indexOf('cardio') >= 0;
+      Db.insert('Sesiones', {
+        sesionId: nuevoId_('S'), userId: u.userId, fecha: fecha, plantillaDia: claveGrupos_(gs), minutosPlan: min,
+        minutosReales: min, completada: true, recuperacion: null, notas: MARCA_NOTA + 'Registrado después (sin series).',
+        cardioTipo: '', cardioMin: cardio ? Math.min(min, 30) : '', cardioIntensidad: cardio ? 'Moderada' : '', creado: ahoraIso_(), descarga: false,
+      });
+      const sem = semanaActual_(u, hoy);
+      sem.fatiga = fatiga_(u, hoy);
+      return sem;
+    });
+  });
+}
+
 function apiEmpezarEntreno(token, opciones) {
   return responder_(function () {
     const u = usuarioDeToken_(token);
