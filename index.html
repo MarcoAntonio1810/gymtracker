@@ -836,6 +836,106 @@
   @media (prefers-reduced-motion: reduce) {
     *, *::before { animation: none !important; transition: none !important; }
   }
+
+  /* ---------- Nutrición ---------- */
+  .nutri-cab { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+  .nutri-cab .lead { margin-bottom: 8px; }
+  .nutri-pasos { list-style: none; counter-reset: paso; padding: 0; margin: 8px 0 20px; display: grid; gap: 14px; }
+  .nutri-pasos li { counter-increment: paso; display: grid; grid-template-columns: 32px 1fr; column-gap: 12px; }
+  .nutri-pasos li::before { content: counter(paso); grid-row: span 2; width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; background: var(--accent-soft); color: var(--accent); }
+  .nutri-pasos li span { color: var(--muted); font-size: 15px; }
+  .form-nutri .row > .field { min-width: 0; }
+  .consentimiento { background: var(--info-soft); border-radius: var(--r); padding: 12px 14px; margin: 14px 0; }
+  .plegable { border-radius: var(--r); background: var(--surface); margin: 14px 0; }
+  .plegable > summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 6px; padding: 14px 16px; font-weight: 700; }
+  .plegable > summary::-webkit-details-marker { display: none; }
+  .plegable > summary .chev { margin-left: auto; transform: rotate(90deg); transition: transform .15s; }
+  .plegable[open] > summary .chev { transform: rotate(-90deg); }
+  .plegable > summary small { font-weight: 500; color: var(--muted); }
+  .plegable > :not(summary) { margin-left: 16px; margin-right: 16px; }
+  .plegable > :last-child { margin-bottom: 16px; }
+  .tira-nutri { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; margin: 4px 0 14px; }
+  .tira-dia { display: flex; flex-direction: column; align-items: center; gap: 2px; min-height: 64px; padding: 6px 0; background: transparent; color: var(--ink); border-radius: var(--r); width: auto; }
+  .tira-dia .d { font-size: 12px; color: var(--muted); font-weight: 600; }
+  .tira-dia .n { font-size: 17px; font-weight: 700; }
+  .tira-dia i { width: 7px; height: 7px; border-radius: 50%; background: var(--line); }
+  .tira-dia.parcial i { background: var(--cuerpo-gris); }
+  .tira-dia.completo i { background: var(--good); }
+  .tira-dia.sel { background: var(--ink); color: var(--bg); }
+  .tira-dia.sel .d { color: inherit; opacity: .7; }
+  .fase-card { background: var(--accent-soft); border-radius: var(--r); padding: 14px 16px; margin-bottom: 14px; }
+  .fase-card .k { font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: var(--accent); }
+  .fase-card > b { display: block; font-size: 20px; margin-top: 2px; }
+  .fase-card p { margin: 8px 0 0; font-size: 15px; }
+  .fase-card .btns { display: grid; grid-template-columns: 1fr; gap: 8px; }
+  .fase-card .btns button { width: 100%; display: flex; align-items: center; justify-content: center; gap: 8px; }
+  .fase-bar { height: 6px; border-radius: 3px; background: var(--bg); margin-top: 8px; overflow: hidden; }
+  .fase-bar span { display: block; height: 100%; background: var(--accent); border-radius: 3px; }
+  .nutri-resumen { background: var(--surface); border-radius: var(--r); padding: 14px 16px; }
+  .nutri-dia { display: flex; flex-wrap: wrap; gap: 6px; }
+  .nutri-dia .chip { background: var(--bg); }
+  .nutri-dia .chip.accent { background: var(--accent); color: #fff; }
+  .nutri-top { display: grid; grid-template-columns: 118px 1fr; gap: 16px; align-items: center; margin-top: 12px; }
+  .anillo-wrap { position: relative; width: 118px; height: 118px; }
+  .anillo { width: 100%; height: 100%; }
+  .anillo circle { fill: none; stroke-width: 11; }
+  .anillo .pista { stroke: var(--bg); }
+  .anillo .valor { stroke: var(--accent); stroke-linecap: round; transition: stroke-dasharray .4s; }
+  .anillo.pasado .valor { stroke: var(--cuerpo-gris); }
+  .anillo-txt { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+  .anillo-txt b { font-size: 24px; line-height: 1; }
+  .anillo-txt small { font-size: 12px; color: var(--muted); margin-top: 3px; }
+  .macros { display: grid; gap: 10px; }
+  .macro-k { display: flex; justify-content: space-between; font-size: 14px; font-weight: 600; }
+  .macro-k small { color: var(--muted); font-weight: 500; }
+  .macro-bar { height: 7px; border-radius: 4px; background: var(--bg); overflow: hidden; margin-top: 4px; }
+  .macro-bar span { display: block; height: 100%; border-radius: 4px; }
+  .macro.p .macro-bar span { background: var(--accent); }
+  .macro.c .macro-bar span { background: #f2b400; }
+  .macro.g .macro-bar span { background: var(--cuerpo-gris); }
+  .nutri-resumen .note { margin: 12px 0 0; }
+  .aviso-nutri p { margin: 4px 0 0; }
+  .opciones-nutri { list-style: none; padding: 0; margin: 8px 0 0; display: grid; gap: 6px; }
+  .opciones-nutri li { background: var(--bg); border-radius: var(--r-sm); padding: 8px 10px; display: flex; flex-direction: column; gap: 2px; font-size: 14px; }
+  .opciones-nutri small { color: var(--muted); }
+  button.nutri-add { margin: 16px 0 8px; display: flex; align-items: center; justify-content: center; gap: 8px; }
+  .comidas { display: grid; gap: 14px; margin-top: 8px; }
+  .comida-cab { display: flex; justify-content: space-between; align-items: baseline; }
+  .comida-cab h3 { margin: 0; font-size: 15px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+  button.comida { display: grid; grid-template-columns: 1fr auto; gap: 12px; align-items: center; width: 100%; text-align: left; background: var(--surface); color: var(--ink); padding: 12px 14px; margin-top: 6px; min-height: 56px; }
+  button.comida .t { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+  button.comida .t b { font-weight: 600; overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+  button.comida small { color: var(--muted); font-weight: 500; font-size: 13px; }
+  button.comida .kcal { font-weight: 700; }
+  button.comida.pendiente { background: transparent; outline: 1.5px dashed var(--cuerpo-gris); outline-offset: -1.5px; }
+  .agua { display: flex; justify-content: space-between; align-items: center; margin-top: 18px; padding: 10px 14px; background: var(--surface); border-radius: var(--r); font-weight: 600; }
+  .agua small { color: var(--muted); font-weight: 500; }
+  .stepper { display: flex; align-items: center; gap: 4px; }
+  .stepper b { min-width: 36px; text-align: center; }
+  .stepper .icon-btn { font-size: 22px; color: var(--ink); }
+  .dia-cerrado, .consentimiento { display: grid !important; grid-template-columns: 24px 1fr; gap: 12px; align-items: start; }
+  .dia-cerrado { margin-top: 12px; padding: 12px 14px; background: var(--surface); border-radius: var(--r); }
+  .dia-cerrado input, .consentimiento input { width: 22px; height: 22px; min-height: 0; margin: 1px 0 0; padding: 0; accent-color: var(--accent); }
+  .dia-cerrado span { display: flex; flex-direction: column; }
+  .dia-cerrado small { color: var(--muted); }
+  .plan-texto { font-size: 15px; }
+  .plan-texto ul { padding-left: 20px; }
+  .registro-comida .scroll-seg { display: flex; }
+  .items-comida ul { list-style: none; padding: 0; margin: 10px 0 0; display: grid; gap: 6px; }
+  .items-comida li { display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: center; background: var(--surface); border-radius: var(--r-sm); padding: 6px 6px 6px 12px; }
+  .items-comida .t { display: flex; flex-direction: column; min-width: 0; }
+  .items-comida .t small { color: var(--muted); font-size: 13px; }
+  .total-comida { margin-top: 8px; font-size: 14px; color: var(--muted); }
+  .total-comida b { color: var(--ink); font-size: 16px; }
+  .buscar-alimento { margin-top: 14px; }
+  .resultados { display: grid; gap: 4px; margin-top: 6px; }
+  button.resultado { display: grid; grid-template-columns: 1fr 24px; gap: 8px; align-items: center; text-align: left; background: transparent; color: var(--ink); padding: 8px 10px; min-height: 48px; box-shadow: inset 0 -1px 0 var(--line); border-radius: 0; }
+  button.resultado .t { display: flex; flex-direction: column; }
+  button.resultado small { color: var(--muted); font-weight: 500; }
+  .frecuentes { margin: 10px 0; }
+  .frecuentes .lbl { display: block; font-size: 14px; font-weight: 600; margin-bottom: 6px; }
+  .nutri-inicio:empty { display: none; }
+  .nutri-inicio { margin-top: 10px; }
 </style>
 
   </head>
@@ -848,15 +948,15 @@
     <nav id="nav" hidden aria-label="Navegación principal">
       <button data-vista="inicio" data-icon="house">Inicio</button>
       <button data-vista="entrenar" data-icon="dumbbell">Entrenar</button>
+      <button data-vista="nutricion" data-icon="apple">Nutrición</button>
       <button data-vista="progreso" data-icon="chart">Progreso</button>
-      <button data-vista="gimnasio" data-icon="building">Mi gym</button>
       <button data-vista="perfil" data-icon="user">Perfil</button>
     </nav>
     <div id="toast" role="status" aria-live="polite"></div>
     <div id="loader" hidden></div>
     <div id="modal-root"></div>
-    <script>window.GYM_CONFIG = {"api": "https://script.google.com/macros/s/AKfycbwtID9_x3pXaHiZ3Is3E4W7thsRwyJ_sRuGHjNi89bUq7JqKnKTFtA21WZnbEZtS9xGog/exec", "version": "20261220-9ed03785"};</script>
-<script src="motor.js?v=20261220-9ed03785"></script>
+    <script>window.GYM_CONFIG = {"api": "https://script.google.com/macros/s/AKfycbwtID9_x3pXaHiZ3Is3E4W7thsRwyJ_sRuGHjNi89bUq7JqKnKTFtA21WZnbEZtS9xGog/exec", "version": "20261220-bd79e962"};</script>
+<script src="motor.js?v=20261220-bd79e962"></script>
 <script>
 'use strict';
 {
@@ -1632,6 +1732,454 @@ function formNutricion(u, alGuardar, botonAtras, textoBoton, claseBoton) {
 }
 
 /* =====================================================================
+ * Nutrición (Fase 9)
+ * ===================================================================== */
+const OBJ_NUTRI = [
+  { v: 'bajar_grasa', t: 'Bajar grasa', d: 'Comer un poco menos de lo que gastas, cuidando el músculo.' },
+  { v: 'ganar_musculo', t: 'Ganar músculo', d: 'Comer un poco más, con suficiente proteína.' },
+  { v: 'recomposicion', t: 'Bajar grasa y ganar músculo', d: 'Casi en tu gasto, con mucha proteína. Más lento, pero constante.' },
+  { v: 'mantener', t: 'Mantenerme', d: 'Comer lo que gastas y mejorar hábitos.' },
+  { v: 'rendimiento', t: 'Rendir más en el gym', d: 'Energía suficiente para entrenar fuerte.' },
+];
+const MOMENTO_NOMBRE = {
+  desayuno: 'Desayuno', colacion_am: 'Colación de la mañana', comida: 'Comida', colacion_pm: 'Colación de la tarde', cena: 'Cena',
+  pre: 'Antes de entrenar', post: 'Después de entrenar', otro: 'Otro',
+};
+const MOMENTO_CORTO = { colacion_am: 'Colación mañana', colacion_pm: 'Colación tarde', pre: 'Antes de entrenar', post: 'Después de entrenar' };
+const ORDEN_MOMENTOS = ['desayuno', 'colacion_am', 'colacion', 'comida', 'colacion_pm', 'pre', 'post', 'cena', 'otro'];
+const TIPO_DIA_NOMBRE = { pesado: 'Día pesado', fuerza: 'Día de fuerza', cardio: 'Día de cardio', descanso: 'Día de descanso' };
+const ALERGIA_NOMBRE = [['lacteo', 'Lácteos'], ['huevo', 'Huevo'], ['gluten', 'Gluten'], ['pescado', 'Pescado'], ['mariscos', 'Mariscos'], ['nuez', 'Nueces o cacahuate'], ['soya', 'Soya']];
+
+function momentoPorHora() {
+  const hr = new Date().getHours();
+  return hr < 11 ? 'desayuno' : hr < 13 ? 'colacion_am' : hr < 17 ? 'comida' : hr < 19 ? 'colacion_pm' : 'cena';
+}
+
+function horaAhora() {
+  const d = new Date();
+  return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+}
+
+async function vistaNutricion(fecha) {
+  if (fecha !== undefined) S.nutriFecha = fecha;
+  const d = await tarea(() => api('apiNutricion', S.token, S.nutriFecha || null, { catalogo: !S.alimentos }));
+  if (d.catalogo) S.alimentos = d.catalogo;
+  S.nutri = d;
+  if (S.vista !== 'nutricion') return;
+  if (!d.perfil) return pintarArranqueNutri();
+  pintarNutricion(d);
+}
+
+/* ------------------------------ Arranque ------------------------------ */
+function pintarArranqueNutri() {
+  montar(
+    h('h1', null, 'Nutrición'),
+    h('p', { class: 'lead' }, 'Tu alimentación, al ritmo de tu entrenamiento.'),
+    h('ol', { class: 'nutri-pasos' },
+      h('li', null, h('b', null, 'Una semana anotando lo que comes.'), h('span', null, 'Sin dietas todavía: primero vemos cómo comes hoy.')),
+      h('li', null, h('b', null, 'Tu plan.'), h('span', null, 'Con tu objetivo, tu peso y lo que entrenas, tu coach arma un plan con comida que ya te gusta.')),
+      h('li', null, h('b', null, 'Se adapta cada día.'), h('span', null, 'Si hoy cargas pesado, si descansas o si te falta proteína, te dice qué ajustar.'))),
+    seccion('Cuéntame de ti', formPerfilNutri(null, async (datos) => {
+      await api('apiGuardarPerfilNutricion', S.token, datos);
+      toast('Listo: empieza tu semana de registro');
+      await vistaNutricion();
+    }, 'Empezar')));
+}
+
+function formPerfilNutri(pn, alGuardar, textoBoton) {
+  const u = S.inicio.usuario;
+  const ia = S.inicio.ia || {};
+  pn = pn || {};
+  const mn = pn.metasNutriologo || {};
+  const ritmoCampo = grupo('¿A qué ritmo?', segmentado('ritmo', [['suave', 'Suave'], ['moderado', 'Moderado']], pn.ritmo || 'suave'),
+    'Suave cuesta menos sostener. Puedes cambiarlo cuando quieras.');
+  const salud = [['tca', 'He tenido un trastorno de la conducta alimentaria'], ['renal', 'Enfermedad renal'], ['diabetes', 'Diabetes'], ['medicamento', 'Tomo medicamentos que afectan el apetito o el peso']];
+  if (u.sexo === 'M') salud.unshift(['embarazo', 'Estoy embarazada'], ['lactancia', 'Estoy amamantando']);
+  const metasNut = h('div', null,
+    h('p', { class: 'note' }, 'Si tu nutriólogo te dio cifras, escríbelas: mandan sobre las de la app. Basta con las calorías.'),
+    h('div', { class: 'row' },
+      campo('Calorías', inputNum('nmKcal', mn.kcal, { min: 1000, max: 5000, step: 10 })),
+      campo('Proteína (g)', inputNum('nmProt', mn.proteinaG, { min: 20, max: 400, step: 1 }))),
+    h('div', { class: 'row' },
+      campo('Carbohidratos (g)', inputNum('nmCarb', mn.carbosG, { min: 0, max: 800, step: 1 })),
+      campo('Grasa (g)', inputNum('nmGrasa', mn.grasaG, { min: 10, max: 300, step: 1 }))));
+  const consentimiento = ia.disponible ? h('label', { class: 'small-check consentimiento' },
+    h('input', { type: 'checkbox', name: 'iaNutricion', checked: !!pn.iaNutricion }),
+    h('span', null, h('b', null, 'Que el coach calcule lo que como. '),
+      `Lo que escribas de tu comida se manda a ${ia.proveedor || 'la IA'} para calcular calorías y armar tu plan. No se manda tu nombre ni tu correo. Necesita el coach activado.`)) : null;
+  const form = h('form', {
+    class: 'form-nutri',
+    onsubmit: accion(async () => {
+      const objetivo = valorRadio(form, 'objetivo');
+      if (!objetivo) throw new Error('Elige tu objetivo.');
+      await alGuardar({
+        objetivo, ritmo: valorRadio(form, 'ritmo') || 'suave', actividad: valorRadio(form, 'actividad') || 'sentado',
+        comidasDia: Number(valorRadio(form, 'comidasDia') || 3), horaEntreno: form.horaEntreno.value || '',
+        estilo: form.estilo.value, alergias: valoresCheck(form, 'alergias'), noCome: form.noCome.value,
+        presupuesto: valorRadio(form, 'presupuesto') || 'medio', cocina: valorRadio(form, 'cocina') || 'mixto',
+        salud: valoresCheck(form, 'salud'), iaNutricion: !!(form.iaNutricion && form.iaNutricion.checked),
+        metasNutriologo: u.enNutriologo && form.nmKcal.value ? { kcal: form.nmKcal.value, proteinaG: form.nmProt.value, carbosG: form.nmCarb.value, grasaG: form.nmGrasa.value } : null,
+      });
+    }),
+  },
+  grupo('¿Qué quieres lograr?', opciones('objetivo', OBJ_NUTRI, pn.objetivo || '')),
+  ritmoCampo,
+  grupo('Fuera del gym, tu día es…', segmentado('actividad', [['sentado', 'Sentado'], ['de_pie', 'De pie'], ['activo', 'Muy activo']], pn.actividad || 'sentado'),
+    'Oficina o escuela: sentado. Tienda, cocina o enseñando: de pie. Cargando o caminando todo el día: muy activo.'),
+  grupo('Comidas al día', segmentado('comidasDia', [[2, '2'], [3, '3'], [4, '4'], [5, '5'], [6, '6']], pn.comidasDia || 3)),
+  campo('¿A qué hora entrenas?', h('input', { type: 'time', name: 'horaEntreno', id: 'f-horaEntreno', value: pn.horaEntreno || '' }), 'Para decirte qué comer antes y después.'),
+  campo('¿Cómo comes?', select('estilo', [['todo', 'De todo'], ['sin_cerdo', 'Sin cerdo'], ['pescetariano', 'Pescetariano'], ['vegetariano', 'Vegetariano'], ['vegano', 'Vegano']], pn.estilo || 'todo')),
+  grupo('Alergias o intolerancias', etiquetas('alergias', ALERGIA_NOMBRE, pn.alergias)),
+  campo('Lo que no comes', h('input', { name: 'noCome', id: 'f-noCome', maxlength: 200, value: pn.noCome || '', placeholder: 'Ej.: hígado, brócoli, atún' })),
+  grupo('Presupuesto para comida', segmentado('presupuesto', [['bajo', 'Justo'], ['medio', 'Normal'], ['alto', 'Holgado']], pn.presupuesto || 'medio')),
+  grupo('¿Dónde comes casi siempre?', segmentado('cocina', [['casa', 'En casa'], ['mixto', 'Mixto'], ['fuera', 'Fuera']], pn.cocina || 'mixto')),
+  grupo('¿Algo de esto aplica?', etiquetas('salud', salud, pn.salud),
+    'Solo para cuidarte: con cualquiera de estas, la app no usa déficit agresivo y te recomienda a un profesional.'),
+  u.enNutriologo ? seccionPlegable('Metas de mi nutriólogo', metasNut, !!mn.kcal) : null,
+  consentimiento,
+  h('button', { type: 'submit', class: 'dark' }, textoBoton || 'Guardar'));
+  const sync = () => { ritmoCampo.hidden = ['mantener', 'rendimiento', 'recomposicion'].includes(valorRadio(form, 'objetivo')); };
+  form.querySelectorAll('input[name="objetivo"]').forEach((r) => r.addEventListener('change', sync));
+  sync();
+  return form;
+}
+
+function seccionPlegable(titulo, contenido, abierto) {
+  return h('details', { class: 'plegable', open: abierto || null }, h('summary', null, titulo, icon('chevron', 'chev')), contenido);
+}
+
+/* ------------------------------ Pantalla principal ------------------------------ */
+function anilloKcal(lleva, meta) {
+  const r = 52, c = 2 * Math.PI * r;
+  const pct = meta ? Math.min(lleva / meta, 1) : 0;
+  const pasado = meta && lleva > meta * 1.1;
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  svg.setAttribute('viewBox', '0 0 120 120');
+  svg.setAttribute('class', 'anillo' + (pasado ? ' pasado' : ''));
+  svg.setAttribute('aria-hidden', 'true');
+  svg.innerHTML = `<circle cx="60" cy="60" r="${r}" class="pista"/>` +
+    (pct > 0 ? `<circle cx="60" cy="60" r="${r}" class="valor" stroke-dasharray="${(pct * c).toFixed(1)} ${c.toFixed(1)}" transform="rotate(-90 60 60)"/>` : '');
+  return svg;
+}
+
+function barraMacro(nombre, lleva, meta, clase) {
+  const pct = meta ? Math.min(100, Math.round(lleva / meta * 100)) : 0;
+  return h('div', { class: 'macro ' + clase },
+    h('div', { class: 'macro-k' }, h('span', null, nombre), h('span', { class: 'num' }, `${fmt(lleva, 0)}`, h('small', null, meta ? ` / ${fmt(meta, 0)} g` : ' g'))),
+    h('div', { class: 'macro-bar', role: 'progressbar', 'aria-label': nombre, 'aria-valuenow': pct, 'aria-valuemin': 0, 'aria-valuemax': 100 },
+      h('span', { style: `width:${pct}%` })));
+}
+
+function resumenDia(d) {
+  const me = d.metas || {};
+  const t = d.totales;
+  const enPlan = d.fase === 'plan';
+  if (!me.kcal) {
+    return h('div', { class: 'alert importante' }, icon('alert'), h('div', { class: 'body' },
+      h('b', null, me.falta === 'peso' ? 'Registra tu peso' : 'Completa tu perfil'),
+      h('p', null, me.falta === 'peso' ? 'Con tu peso calculo cuánto te toca comer.' : 'Necesito tu fecha de nacimiento para calcular tu gasto.'),
+      h('button', { type: 'button', class: 'dark', onclick: () => (me.falta === 'peso' ? abrirMedicion() : irA('perfil')) }, me.falta === 'peso' ? 'Registrar peso' : 'Ir a mi perfil')));
+  }
+  const falta = me.kcal - t.kcal;
+  const etiquetaDia = TIPO_DIA_NOMBRE[me.tipoDia] + (me.grupos && me.grupos.length && me.tipoDia !== 'descanso' ? ' · ' + nombreGrupos(me.grupos.filter((g) => g !== 'cardio').length ? me.grupos.filter((g) => g !== 'cardio') : me.grupos) : '');
+  return h('div', { class: 'nutri-resumen' },
+    h('div', { class: 'nutri-dia' },
+      h('span', { class: 'chip ' + (me.tipoDia === 'pesado' ? 'accent' : '') }, etiquetaDia),
+      me.fuente === 'nutriologo' ? h('span', { class: 'chip' }, 'Metas de tu nutriólogo') : !enPlan ? h('span', { class: 'chip' }, 'Referencia') : null),
+    h('div', { class: 'nutri-top' },
+      h('div', { class: 'anillo-wrap' }, anilloKcal(t.kcal, me.kcal),
+        h('div', { class: 'anillo-txt' }, h('b', { class: 'num' }, fmt(t.kcal, 0)), h('small', null, `de ${fmt(me.kcal, 0)} kcal`))),
+      h('div', { class: 'macros' },
+        barraMacro('Proteína', t.proteinaG, me.proteinaG, 'p'),
+        barraMacro('Carbohidratos', t.carbosG, me.carbosG, 'c'),
+        barraMacro('Grasa', t.grasaG, me.grasaG, 'g'))),
+    h('p', { class: 'note' }, falta > 0
+      ? `Te quedan ${fmt(falta, 0)} kcal${me.ejercicioKcal ? ` · incluye ${fmt(me.ejercicioKcal, 0)} kcal de tu entrenamiento${me.ejercicioReal ? '' : ' planeado'}` : ''}.`
+      : me.cuidado && me.cuidado.ocultarExcesos ? 'Cubriste tu energía de hoy.' : `Cubriste tu energía de hoy${falta < -50 ? ` (+${fmt(-falta, 0)} kcal)` : ''}.`),
+    t.pendientes ? h('p', { class: 'note' }, icon('clock'), ` ${t.pendientes === 1 ? '1 comida sin calcular' : t.pendientes + ' comidas sin calcular'}: no suman todavía.`) : null);
+}
+
+function tarjetaAvisoNutri(a) {
+  return h('div', { class: 'alert ' + (a.nivel === 'importante' ? 'importante' : 'info') + ' aviso-nutri' },
+    icon(a.nivel === 'importante' ? 'alert' : a.tipo === 'pre' || a.tipo === 'post' ? 'dumbbell' : a.tipo === 'agua' ? 'activity' : 'info'),
+    h('div', { class: 'body' },
+      h('b', null, a.titulo), h('p', null, a.texto),
+      a.opciones && a.opciones.length ? h('ul', { class: 'opciones-nutri' }, a.opciones.map((o) => h('li', null,
+        h('span', null, o.texto), h('small', { class: 'num' }, `${o.proteinaG} g prot · ${o.kcal} kcal`)))) : null,
+      a.tipo === 'peso' || a.tipo === 'pesaje' ? h('button', { type: 'button', class: 'dark', onclick: abrirMedicion }, 'Registrar peso') : null));
+}
+
+function tiraSemanaNutri(d) {
+  return h('div', { class: 'tira-nutri', role: 'tablist', 'aria-label': 'Días' }, d.semana.map((x) => {
+    const sel = x.fecha === d.fecha;
+    const estado = x.completo ? 'completo' : x.comidas ? 'parcial' : 'vacio';
+    return h('button', {
+      type: 'button', role: 'tab', class: `tira-dia ${estado}${sel ? ' sel' : ''}`, 'aria-selected': sel ? 'true' : 'false',
+      'aria-label': `${fechaDia(x.fecha)}: ${x.completo ? 'completo' : x.comidas ? x.comidas + ' comidas' : 'sin registrar'}`,
+      onclick: () => vistaNutricion(x.fecha === d.hoy ? null : x.fecha),
+    }, h('span', { class: 'd' }, x.dia.charAt(0).toUpperCase() + x.dia.slice(1, 2)), h('span', { class: 'n num' }, Number(x.fecha.slice(8))), h('i'));
+  }));
+}
+
+function listaComidas(d) {
+  const grupos = {};
+  d.comidas.forEach((c) => { (grupos[c.momento] = grupos[c.momento] || []).push(c); });
+  const orden = ORDEN_MOMENTOS.filter((m) => grupos[m]);
+  if (!orden.length) {
+    return h('div', { class: 'empty' }, h('p', null, d.fecha === d.hoy ? 'Todavía no anotas nada hoy.' : 'Este día no tiene comidas.'),
+      h('p', { class: 'note' }, 'Anota todo, también lo que se te antoja: así tu plan sale real.'));
+  }
+  return h('div', { class: 'comidas' }, orden.map((m) => h('div', { class: 'comida-grupo' },
+    h('div', { class: 'comida-cab' }, h('h3', null, MOMENTO_NOMBRE[m] || 'Colación'),
+      h('span', { class: 'num muted' }, `${fmt(grupos[m].reduce((s, c) => s + (Number(c.kcal) || 0), 0), 0)} kcal`)),
+    grupos[m].map((c) => h('button', { type: 'button', class: 'comida' + (c.fuente === 'pendiente' ? ' pendiente' : ''), onclick: () => abrirRegistroComida(d, c) },
+      h('span', { class: 't' },
+        h('b', null, c.items && c.items.length ? c.items.map((it) => it.nombre).join(', ') : c.texto),
+        h('small', null, c.fuente === 'pendiente' ? 'Sin calcular · toca para calcular' : `${c.hora} · P ${fmt(c.proteinaG, 0)} · C ${fmt(c.carbosG, 0)} · G ${fmt(c.grasaG, 0)}`)),
+      h('span', { class: 'num kcal' }, c.fuente === 'pendiente' ? '—' : fmt(c.kcal, 0)))))));
+}
+
+function controlAgua(d) {
+  let vasos = d.dia.agua || 0;
+  const num = h('b', { class: 'num' }, String(vasos));
+  const cambiar = (n) => accion(async () => {
+    vasos = Math.max(0, Math.min(30, vasos + n));
+    num.textContent = String(vasos);
+    await api('apiDiaNutricion', S.token, d.fecha, { agua: vasos });
+  });
+  return h('div', { class: 'agua' },
+    h('span', null, 'Agua', h('small', null, ' · vasos de 250 ml')),
+    h('div', { class: 'stepper' },
+      h('button', { type: 'button', class: 'icon-btn', 'aria-label': 'Un vaso menos', onclick: cambiar(-1) }, '−'),
+      num,
+      h('button', { type: 'button', class: 'icon-btn', 'aria-label': 'Un vaso más', onclick: cambiar(1) }, icon('plus'))));
+}
+
+function tarjetaFase(d) {
+  const ia = S.inicio.ia || {};
+  const puedeIA = ia.disponible && ia.activa && d.perfil.iaNutricion;
+  if (d.fase !== 'plan') {
+    const pct = Math.round(Math.min(d.diaRegistro, 7) / 7 * 100);
+    return h('div', { class: 'fase-card' },
+      h('div', { class: 'k' }, 'Semana de registro'),
+      h('b', null, `Día ${Math.min(d.diaRegistro, 7)} de 7`),
+      h('div', { class: 'fase-bar' }, h('span', { style: `width:${pct}%` })),
+      h('p', null, d.puedePlan
+        ? `Ya tienes ${d.diasCompletos} días completos. Puedes esperar a terminar la semana o armar tu plan desde ya.`
+        : 'Anota todo lo que comes y, al final del día, toca "Registré todo hoy". Con 3 días completos ya puedo armar tu plan.'),
+      d.puedePlan ? h('div', { class: 'btns' },
+        puedeIA ? h('button', { type: 'button', class: 'dark', onclick: accion(pedirPlanNutri) }, icon('chat'), 'Armar mi plan con el coach') : null,
+        h('button', { type: 'button', class: puedeIA ? 'secondary' : 'dark', onclick: accion(async () => {
+          await api('apiEmpezarPlanNutricion', S.token);
+          toast('Tus metas diarias ya están activas');
+          await vistaNutricion();
+        }) }, puedeIA ? 'Solo usar mis metas' : 'Empezar con mis metas')) : null,
+      d.puedePlan && !puedeIA ? h('p', { class: 'note' }, ia.disponible ? 'Activa el coach y permite que calcule tu comida (en tus preferencias) para que escriba tu plan.' : '') : null);
+  }
+  return null;
+}
+
+async function pedirPlanNutri() {
+  const r = await api('apiPlanNutricion', S.token);
+  S.inicio.ia.restantes = r.restantes;
+  toast('Tu plan está listo');
+  await vistaNutricion();
+  const p = document.getElementById('plan-nutri');
+  if (p) { p.open = true; p.scrollIntoView({ block: 'start', behavior: 'smooth' }); }
+}
+
+function seccionPlanNutri(d) {
+  const pn = d.perfil;
+  const ia = S.inicio.ia || {};
+  const puedeIA = ia.disponible && ia.activa && pn.iaNutricion;
+  const aj = pn.ultimoAjuste;
+  return h('div', null,
+    aj && aj.motivo && !/pronto/.test(aj.motivo) ? h('div', { class: 'alert info' }, icon('target'), h('div', { class: 'body' },
+      h('b', null, 'Revisión de la semana'), h('p', null, aj.motivo))) : null,
+    pn.planIA ? h('details', { class: 'plegable plan-nutri', id: 'plan-nutri' },
+      h('summary', null, 'Tu plan del coach', h('small', null, ` · ${fechaLarga(pn.planFecha)}`), icon('chevron', 'chev')),
+      h('div', { class: 'plan-texto' }, nodosCoach(pn.planIA)),
+      puedeIA ? h('button', { type: 'button', class: 'secondary', onclick: accion(pedirPlanNutri) }, 'Rehacer mi plan con mi última semana') : null,
+      h('p', { class: 'note' }, 'Escrito por IA con tus datos; las cifras las calcula la app. No sustituye a un nutriólogo.'))
+      : puedeIA ? h('button', { type: 'button', class: 'secondary', onclick: accion(pedirPlanNutri) }, icon('chat'), 'Que el coach escriba mi plan') : null);
+}
+
+function pintarNutricion(d) {
+  const esHoy = d.fecha === d.hoy;
+  const avisos = d.avisos || [];
+  montar(
+    h('div', { class: 'nutri-cab' },
+      h('div', null, h('h1', null, 'Nutrición'),
+        h('p', { class: 'lead' }, esHoy ? 'Hoy' : fechaDia(d.fecha))),
+      h('button', { type: 'button', class: 'icon-btn', 'aria-label': 'Mis preferencias de nutrición', onclick: abrirPreferenciasNutri }, icon('sliders'))),
+    tiraSemanaNutri(d),
+    tarjetaFase(d),
+    resumenDia(d),
+    avisos.map(tarjetaAvisoNutri),
+    h('button', { type: 'button', class: 'dark nutri-add', onclick: () => abrirRegistroComida(d) }, icon('plus'), 'Registrar comida'),
+    listaComidas(d),
+    controlAgua(d),
+    h('label', { class: 'small-check dia-cerrado' },
+      h('input', { type: 'checkbox', checked: d.dia.cerrado, onchange: accion(async (e) => {
+        await api('apiDiaNutricion', S.token, d.fecha, { cerrado: e.target.checked });
+        toast(e.target.checked ? 'Día completo: cuenta para tu plan' : 'Día abierto');
+        await vistaNutricion();
+      }) }),
+      h('span', null, h('b', null, esHoy ? 'Registré todo hoy' : 'Registré todo este día'), h('small', null, 'Solo los días completos cuentan para tu plan y tus ajustes.'))),
+    d.fase === 'plan' ? seccion('Tu plan', seccionPlanNutri(d)) : null,
+    burbujaCoach(() => 'nutricion: ' + (d.metas && d.metas.kcal ? `lleva ${d.totales.kcal} de ${d.metas.kcal} kcal y ${d.totales.proteinaG} de ${d.metas.proteinaG} g de proteína` : 'sin metas'),
+      ['¿Qué ceno para completar mi proteína?', '¿Qué como antes de entrenar hoy?', 'Dame ideas de desayuno con lo que suelo comer']));
+}
+
+function abrirPreferenciasNutri() {
+  abrirModal('Preferencias de nutrición', (cerrar) => formPerfilNutri(S.nutri.perfil, async (datos) => {
+    await api('apiGuardarPerfilNutricion', S.token, datos);
+    cerrar();
+    toast('Preferencias guardadas');
+    await vistaNutricion();
+  }, 'Guardar'));
+}
+
+/* ------------------------------ Registrar comida ------------------------------ */
+function idComida() {
+  if (window.crypto && crypto.randomUUID) return crypto.randomUUID();
+  return 'c' + Date.now().toString(36) + Math.random().toString(36).slice(2, 12);
+}
+
+/** Ítem editable: valores por unidad (base) × cantidad. */
+function itemEditable(it, fuente) {
+  const q = Number(it.cantidad) || 1;
+  return {
+    nombre: it.nombre, porcion: it.porcion || '', alimentoId: it.alimentoId || it.id || '', cantidad: q, fuente,
+    base: { kcal: (Number(it.kcal) || 0) / q, proteinaG: (Number(it.proteinaG) || 0) / q, carbosG: (Number(it.carbosG) || 0) / q, grasaG: (Number(it.grasaG) || 0) / q },
+  };
+}
+
+function itemFinal(x) {
+  const r = (v) => Math.round(v * x.cantidad * 10) / 10;
+  return { nombre: x.nombre, porcion: x.porcion, alimentoId: x.alimentoId, cantidad: x.cantidad, kcal: Math.round(x.base.kcal * x.cantidad), proteinaG: r(x.base.proteinaG), carbosG: r(x.base.carbosG), grasaG: r(x.base.grasaG) };
+}
+
+function abrirRegistroComida(d, existente) {
+  const ia = S.inicio.ia || {};
+  const puedeIA = !!(ia.disponible && ia.activa && d.perfil.iaNutricion);
+  const items = existente && existente.items ? existente.items.map((it) => itemEditable(it, existente.fuente)) : [];
+  let fuente = existente && existente.fuente !== 'pendiente' ? existente.fuente : '';
+  let nota = '';
+  abrirModal(existente ? 'Tu comida' : 'Registrar comida', (cerrar) => {
+    const momento = segmentado('momento', Object.keys(MOMENTO_NOMBRE).map((k) => [k, MOMENTO_CORTO[k] || MOMENTO_NOMBRE[k]]), existente ? (existente.momento === 'colacion' ? (existente.hora < '15:00' ? 'colacion_am' : 'colacion_pm') : existente.momento) : momentoPorHora());
+    momento.classList.add('scroll-seg');
+    const hora = h('input', { type: 'time', name: 'hora', id: 'f-hora-comida', value: existente ? existente.hora : horaAhora() });
+    const caja = h('textarea', { name: 'texto', id: 'f-comida', rows: 2, maxlength: 500, 'aria-label': '¿Qué comiste?',
+      placeholder: 'Ej.: 2 huevos con jamón, 2 tortillas, frijoles y un café con leche' });
+    caja.value = existente ? existente.texto || '' : '';
+    const lista = h('div', { class: 'items-comida', 'aria-live': 'polite' });
+    const buscar = h('input', { type: 'search', id: 'f-buscar-alimento', placeholder: 'Buscar alimento: pollo, tortilla, avena…', 'aria-label': 'Buscar alimento' });
+    const resultados = h('div', { class: 'resultados' });
+
+    const pintarLista = () => {
+      if (!items.length) { lista.replaceChildren(); return; }
+      const tot = items.map(itemFinal).reduce((s, x) => ({ kcal: s.kcal + x.kcal, p: s.p + x.proteinaG, c: s.c + x.carbosG, g: s.g + x.grasaG }), { kcal: 0, p: 0, c: 0, g: 0 });
+      lista.replaceChildren(...[
+        nota ? h('p', { class: 'note' }, icon('info'), ' ', nota) : null,
+        h('ul', null, items.map((x, i) => {
+          const f = itemFinal(x);
+          return h('li', null,
+            h('span', { class: 't' }, h('b', null, x.nombre), h('small', null, `${x.porcion ? x.porcion + ' · ' : ''}${f.kcal} kcal · P ${fmt(f.proteinaG, 0)}`)),
+            h('div', { class: 'stepper' },
+              h('button', { type: 'button', class: 'icon-btn', 'aria-label': `Menos ${x.nombre}`, onclick: () => { if (x.cantidad <= 0.5) items.splice(i, 1); else x.cantidad = Math.round((x.cantidad - 0.5) * 10) / 10; pintarLista(); } }, x.cantidad <= 0.5 ? icon('x') : '−'),
+              h('b', { class: 'num' }, `×${fmt(x.cantidad)}`),
+              h('button', { type: 'button', class: 'icon-btn', 'aria-label': `Más ${x.nombre}`, onclick: () => { x.cantidad = Math.min(20, Math.round((x.cantidad + 0.5) * 10) / 10); pintarLista(); } }, icon('plus'))));
+        })),
+        h('div', { class: 'total-comida num' }, h('b', null, `${fmt(tot.kcal, 0)} kcal`), ` · P ${fmt(tot.p, 0)} g · C ${fmt(tot.c, 0)} g · G ${fmt(tot.g, 0)} g`)].filter(Boolean));
+    };
+    const agregar = (a, f) => {
+      const ya = items.find((x) => x.alimentoId && x.alimentoId === a.id);
+      if (ya) ya.cantidad = Math.min(20, ya.cantidad + 1);
+      else items.push(itemEditable(Object.assign({ alimentoId: a.id }, a), f));
+      if (!fuente) fuente = f;
+      pintarLista();
+    };
+    const pintarResultados = () => {
+      const q = buscar.value.trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+      if (q.length < 2) { resultados.replaceChildren(); return; }
+      const hall = (S.alimentos || []).filter((a) => a.nombre.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').includes(q)).slice(0, 8);
+      resultados.replaceChildren(...(hall.length ? hall.map((a) => h('button', { type: 'button', class: 'resultado', onclick: () => { agregar(a, 'catalogo'); buscar.value = ''; resultados.replaceChildren(); } },
+        h('span', { class: 't' }, h('b', null, a.nombre), h('small', null, `${a.porcion} · ${a.kcal} kcal · P ${fmt(a.proteinaG, 0)}`)), icon('plus')))
+        : [h('p', { class: 'note' }, puedeIA ? 'No está en la lista: escríbelo arriba y que el coach lo calcule.' : 'No está en la lista: escríbelo arriba y guárdalo; podrás calcularlo después.')]));
+    };
+    buscar.addEventListener('input', pintarResultados);
+
+    const calcular = accion(async () => {
+      const texto = caja.value.trim();
+      if (texto.length < 3) throw new Error('Escribe qué comiste.');
+      const r = await api('apiInterpretarComida', S.token, texto);
+      S.inicio.ia.restantesComida = r.restantes;
+      items.splice(0, items.length, ...r.items.map((it) => itemEditable(it, 'ia')));
+      fuente = 'ia';
+      nota = r.nota || '';
+      pintarLista();
+    });
+    const guardar = accion(async () => {
+      const texto = caja.value.trim();
+      if (!items.length && !texto) throw new Error('Escribe qué comiste o búscalo en la lista.');
+      await api('apiGuardarComida', S.token, {
+        id: existente ? existente.id : idComida(), fecha: d.fecha, hora: hora.value || horaAhora(),
+        momento: valorRadio(momento, 'momento') || 'otro', texto, items: items.map(itemFinal), fuente: items.length ? fuente || 'manual' : 'pendiente',
+      });
+      cerrar();
+      toast(items.length ? 'Comida guardada' : 'Guardada: la calculas cuando quieras');
+      await vistaNutricion();
+    });
+    const borrar = existente ? h('button', { type: 'button', class: 'secondary danger', onclick: accion(async () => {
+      await api('apiBorrarComida', S.token, existente.id);
+      cerrar();
+      toast('Comida borrada');
+      await vistaNutricion();
+    }) }, icon('trash'), 'Borrar') : null;
+    const frec = !existente && d.frecuentes && d.frecuentes.length ? h('div', { class: 'frecuentes' },
+      h('span', { class: 'lbl' }, 'Repetir'),
+      h('div', { class: 'chips-g' }, d.frecuentes.slice(0, 6).map((f) => h('button', { type: 'button', class: 'chip-g', onclick: () => {
+        f.items.forEach((it) => items.push(itemEditable(it, 'repetida')));
+        if (!fuente) fuente = 'repetida';
+        pintarLista();
+      } }, f.texto.length > 38 ? f.texto.slice(0, 36) + '…' : f.texto)))) : null;
+
+    pintarLista();
+    return h('div', { class: 'registro-comida' },
+      grupo('¿Cuándo?', momento),
+      campo('Hora', hora),
+      frec,
+      campo('¿Qué comiste?', caja, puedeIA ? 'Escríbelo como lo dirías; tu coach lo calcula y tú ajustas las porciones.' : 'Escríbelo o búscalo abajo en la lista.'),
+      puedeIA ? h('button', { type: 'button', class: 'secondary', onclick: calcular }, icon('chat'), 'Calcular con el coach') : null,
+      lista,
+      h('div', { class: 'buscar-alimento' }, buscar, resultados),
+      h('div', { class: 'btns' }, borrar, h('button', { type: 'button', class: 'dark', onclick: guardar }, 'Guardar')),
+      h('p', { class: 'note' }, 'Las calorías son aproximadas. Lo importante es anotar todos los días.'));
+  });
+}
+
+/* ------------------------------ Tarjeta en Inicio ------------------------------ */
+function tarjetaNutriInicio() {
+  const caja = h('div', { class: 'nutri-inicio' });
+  api('apiNutricion', S.token, null, {}).then((d) => {
+    if (!d.perfil) {
+      caja.replaceChildren(h('button', { type: 'button', class: 'coach-card', onclick: () => irA('nutricion') },
+        h('span', { class: 'ico' }, icon('apple')), h('span', null, h('b', null, 'Nutrición'), h('span', null, 'Anota lo que comes una semana y tu coach arma tu plan.')), icon('chevron', 'chev')));
+      return;
+    }
+    const me = d.metas || {};
+    const top = (d.avisos || []).find((a) => a.nivel === 'importante') || (d.avisos || [])[0];
+    caja.replaceChildren(h('button', { type: 'button', class: 'coach-card', onclick: () => irA('nutricion') },
+      h('span', { class: 'ico' }, icon('apple')),
+      h('span', null, h('b', null, me.kcal ? `${fmt(d.totales.kcal, 0)} de ${fmt(me.kcal, 0)} kcal · ${fmt(d.totales.proteinaG, 0)} de ${fmt(me.proteinaG, 0)} g proteína` : 'Nutrición'),
+        h('span', null, top ? top.titulo : d.fase === 'plan' ? `${TIPO_DIA_NOMBRE[me.tipoDia] || ''}: toca para ver tu día` : `Semana de registro · día ${Math.min(d.diaRegistro, 7)} de 7`)),
+      icon('chevron', 'chev')));
+  }).catch(() => caja.remove());
+  return caja;
+}
+
+/* =====================================================================
  * Navegación
  * ===================================================================== */
 function irA(vista) {
@@ -1642,11 +2190,11 @@ function irA(vista) {
   $top.hidden = false;
   document.getElementById('topbar-user').textContent = S.inicio.usuario.nombre;
   $nav.querySelectorAll('button').forEach((b) => {
-    const activo = b.dataset.vista === vista;
+    const activo = b.dataset.vista === (vista === 'gimnasio' ? 'perfil' : vista);
     b.classList.toggle('active', activo);
     if (activo) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
   });
-  ({ inicio: vistaInicio, entrenar: vistaEntrenar, progreso: vistaProgreso, gimnasio: vistaGimnasio, perfil: vistaPerfil }[vista] || vistaInicio)();
+  ({ inicio: vistaInicio, entrenar: vistaEntrenar, nutricion: () => vistaNutricion(null), progreso: vistaProgreso, gimnasio: vistaGimnasio, perfil: vistaPerfil }[vista] || vistaInicio)();
 }
 
 /* ------------------------------ Inicio ------------------------------ */
@@ -1724,6 +2272,7 @@ function vistaInicio() {
     h('h1', null, `${saludo()}, ${u.nombre}`),
     today,
     tarjetaCoach(),
+    tarjetaNutriInicio(),
     avisos,
     seccion('Peso y medidas',
       medidas,
@@ -3717,6 +4266,7 @@ function vistaPerfil() {
   montar(
     h('h1', null, 'Perfil'),
     h('p', { class: 'lead' }, `@${u.usuario} · ${S.opc.sexo[u.sexo]}`),
+    h('div', { class: 'menu' }, fila('building', 'Mi gym y equipo', () => irA('gimnasio'))),
     seccion('Datos personales', datos),
     seccion('Entrenamiento', entreno),
     seccion('Mi semana', editorSemana(u)),
