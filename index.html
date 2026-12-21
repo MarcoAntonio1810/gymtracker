@@ -327,7 +327,7 @@
   #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
   #toast.error { background: var(--bad); color: #fff; }
 
-  #loader { position: fixed; top: 0; left: 0; right: 0; height: 3px; z-index: 40; overflow: hidden; }
+  #loader { position: fixed; top: env(safe-area-inset-top, 0px); left: 0; right: 0; height: 3px; z-index: 40; overflow: hidden; }
   #loader::before { content: ""; position: absolute; inset: 0; width: 40%; background: var(--accent); animation: carga 1s ease-in-out infinite; }
   @keyframes carga { from { transform: translateX(-100%); } to { transform: translateX(250%); } }
 
@@ -955,6 +955,21 @@
   .scroll-seg label { flex: none; }
   .lib-tools .scroller { display: flex; flex-wrap: nowrap; overflow-x: auto; gap: 6px; scrollbar-width: none; }
   .lib-tools .scroller .tag { flex: none; }
+  .panel-dia h3.sub { margin: 16px 0 8px; }
+  .captura-libre textarea { width: 100%; }
+  .captura-libre > button { width: 100%; margin-top: 8px; display: flex; align-items: center; justify-content: center; gap: 8px; }
+  /* Botón trabajando */
+  button.ocupado { opacity: .85; cursor: progress; }
+  button .spin { width: 16px; height: 16px; border-radius: 50%; border: 2px solid currentColor; border-right-color: transparent; display: inline-block; animation: gira .7s linear infinite; flex: none; }
+  @keyframes gira { to { transform: rotate(360deg); } }
+  .nutri-acciones { display: grid; grid-template-columns: 1fr; gap: 8px; margin: 16px 0 8px; }
+  .nutri-acciones button.nutri-add { margin: 0; }
+  .registro-comida button.calc, .registro-comida > button.secondary { width: 100%; display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 8px; }
+  .dia-comida { margin-top: 14px; }
+  .dia-comida .comida-cab { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+  .dia-comida .comida-cab .num { white-space: nowrap; flex: none; }
+  .dia-comida h3 { margin: 0; font-size: 14px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+  .registro-comida textarea { width: 100%; }
 </style>
 
   </head>
@@ -974,8 +989,8 @@
     <div id="toast" role="status" aria-live="polite"></div>
     <div id="loader" hidden></div>
     <div id="modal-root"></div>
-    <script>window.GYM_CONFIG = {"api": "https://script.google.com/macros/s/AKfycbwtID9_x3pXaHiZ3Is3E4W7thsRwyJ_sRuGHjNi89bUq7JqKnKTFtA21WZnbEZtS9xGog/exec", "version": "20261220-f62aa9af"};</script>
-<script src="motor.js?v=20261220-f62aa9af"></script>
+    <script>window.GYM_CONFIG = {"api": "https://script.google.com/macros/s/AKfycbwtID9_x3pXaHiZ3Is3E4W7thsRwyJ_sRuGHjNi89bUq7JqKnKTFtA21WZnbEZtS9xGog/exec", "version": "20261220-98c61d30"};</script>
+<script src="motor.js?v=20261220-98c61d30"></script>
 <script>
 'use strict';
 {
@@ -1132,6 +1147,20 @@ function accion(fn) {
   return (ev) => {
     if (ev && ev.preventDefault) ev.preventDefault();
     tarea(() => fn(ev)).catch(() => {});
+  };
+}
+
+/** Como accion(), pero el botón muestra que está trabajando (para lo que tarda, como la IA) y no se puede tocar dos veces. */
+function accionOcupada(texto, fn) {
+  return (ev) => {
+    if (ev && ev.preventDefault) ev.preventDefault();
+    const b = ev && ev.currentTarget;
+    if (b && b.disabled) return;
+    const antes = b ? [...b.childNodes] : null;
+    if (b) { b.disabled = true; b.setAttribute('aria-busy', 'true'); b.classList.add('ocupado'); b.replaceChildren(h('span', { class: 'spin', 'aria-hidden': 'true' }), texto); }
+    tarea(() => fn(ev)).catch(() => {}).finally(() => {
+      if (b) { b.disabled = false; b.removeAttribute('aria-busy'); b.classList.remove('ocupado'); b.replaceChildren(...antes); }
+    });
   };
 }
 
@@ -1987,7 +2016,7 @@ function tarjetaFase(d) {
         ? `Ya tienes ${d.diasCompletos} días completos. Puedes esperar a terminar la semana o armar tu plan desde ya.`
         : 'Anota todo lo que comes y, al final del día, toca "Registré todo hoy". Con 3 días completos ya puedo armar tu plan.'),
       d.puedePlan ? h('div', { class: 'btns' },
-        puedeIA ? h('button', { type: 'button', class: 'dark', onclick: accion(pedirPlanNutri) }, icon('chat'), 'Armar mi plan con el coach') : null,
+        puedeIA ? h('button', { type: 'button', class: 'dark', onclick: accionOcupada('Armando tu plan…', pedirPlanNutri) }, icon('chat'), 'Armar mi plan con el coach') : null,
         h('button', { type: 'button', class: puedeIA ? 'secondary' : 'dark', onclick: accion(async () => {
           await api('apiEmpezarPlanNutricion', S.token);
           toast('Tus metas diarias ya están activas');
@@ -2018,9 +2047,9 @@ function seccionPlanNutri(d) {
     pn.planIA ? h('details', { class: 'plegable plan-nutri', id: 'plan-nutri' },
       h('summary', null, 'Tu plan del coach', h('small', null, ` · ${fechaLarga(pn.planFecha)}`), icon('chevron', 'chev')),
       h('div', { class: 'plan-texto' }, nodosCoach(pn.planIA)),
-      puedeIA ? h('button', { type: 'button', class: 'secondary', onclick: accion(pedirPlanNutri) }, 'Rehacer mi plan con mi última semana') : null,
+      puedeIA ? h('button', { type: 'button', class: 'secondary', onclick: accionOcupada('Armando tu plan…', pedirPlanNutri) }, 'Rehacer mi plan con mi última semana') : null,
       h('p', { class: 'note' }, 'Escrito por IA con tus datos; las cifras las calcula la app. No sustituye a un nutriólogo.'))
-      : puedeIA ? h('button', { type: 'button', class: 'secondary', onclick: accion(pedirPlanNutri) }, icon('chat'), 'Que el coach escriba mi plan') : null);
+      : puedeIA ? h('button', { type: 'button', class: 'secondary', onclick: accionOcupada('Armando tu plan…', pedirPlanNutri) }, icon('chat'), 'Que el coach escriba mi plan') : null);
 }
 
 function pintarNutricion(d) {
@@ -2035,7 +2064,9 @@ function pintarNutricion(d) {
     tarjetaFase(d),
     resumenDia(d),
     avisos.map(tarjetaAvisoNutri),
-    h('button', { type: 'button', class: 'dark nutri-add', onclick: () => abrirRegistroComida(d) }, icon('plus'), 'Registrar comida'),
+    h('div', { class: 'nutri-acciones' },
+      h('button', { type: 'button', class: 'dark nutri-add', onclick: () => abrirRegistroComida(d) }, icon('plus'), 'Registrar comida'),
+      h('button', { type: 'button', class: 'secondary nutri-add', onclick: () => abrirDiaCompleto(d) }, icon('calendar'), 'Escribir todo mi día')),
     listaComidas(d),
     controlAgua(d),
     h('label', { class: 'small-check dia-cerrado' },
@@ -2129,7 +2160,7 @@ function abrirRegistroComida(d, existente) {
     };
     buscar.addEventListener('input', pintarResultados);
 
-    const calcular = accion(async () => {
+    const calcular = accionOcupada('Calculando…', async () => {
       const texto = caja.value.trim();
       if (texto.length < 3) throw new Error('Escribe qué comiste.');
       const r = await api('apiInterpretarComida', S.token, texto);
@@ -2138,6 +2169,8 @@ function abrirRegistroComida(d, existente) {
       fuente = 'ia';
       nota = r.nota || '';
       pintarLista();
+      lista.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+      toast(`Listo: ${items.length} ${items.length === 1 ? 'alimento' : 'alimentos'}, revísalos y guarda`);
     });
     const guardar = accion(async () => {
       const texto = caja.value.trim();
@@ -2175,6 +2208,70 @@ function abrirRegistroComida(d, existente) {
       h('div', { class: 'buscar-alimento' }, buscar, resultados),
       h('div', { class: 'btns' }, borrar, h('button', { type: 'button', class: 'dark', onclick: guardar }, 'Guardar')),
       h('p', { class: 'note' }, 'Las calorías son aproximadas. Lo importante es anotar todos los días.'));
+  });
+}
+
+/* ------------------------------ Todo el día de una vez ------------------------------ */
+function abrirDiaCompleto(d) {
+  const ia = S.inicio.ia || {};
+  const puedeIA = !!(ia.disponible && ia.activa && d.perfil.iaNutricion);
+  abrirModal(d.fecha === d.hoy ? 'Todo lo que comiste hoy' : 'Todo lo que comiste ese día', (cerrar) => {
+    const caja = h('textarea', { rows: 7, maxlength: 1500, id: 'f-dia-completo', 'aria-label': 'Lo que comiste en el día',
+      placeholder: 'Ej.: Desayuno: 2 huevos con jamón, 2 tortillas y café con leche. A media mañana una manzana. Comida: pollo con arroz y frijoles y agua de jamaica. En la tarde un yogur. Cena: 4 quesadillas con frijoles.' });
+    const zona = h('div', { class: 'items-comida dia-prev', 'aria-live': 'polite' });
+    let comidas = null, nota = '';
+    const pintar = () => {
+      if (!comidas) { zona.replaceChildren(); return; }
+      const total = comidas.reduce((t, c) => t + c.items.reduce((a, it) => a + it.kcal, 0), 0);
+      const prot = comidas.reduce((t, c) => t + c.items.reduce((a, it) => a + it.proteinaG, 0), 0);
+      zona.replaceChildren(...[
+        nota ? h('p', { class: 'note' }, icon('info'), ' ', nota) : null,
+        ...comidas.map((c, ci) => h('div', { class: 'dia-comida' },
+          h('div', { class: 'comida-cab' }, h('h3', null, MOMENTO_NOMBRE[c.momento] || 'Otro'), h('span', { class: 'num muted' }, `${c.hora} · ${fmt(c.items.reduce((a, it) => a + it.kcal, 0), 0)} kcal`)),
+          h('ul', null, c.items.map((it, ii) => h('li', null,
+            h('span', { class: 't' }, h('b', null, it.nombre), h('small', null, `${it.porcion ? it.porcion + ' · ' : ''}${it.kcal} kcal · P ${fmt(it.proteinaG, 0)}`)),
+            h('button', { type: 'button', class: 'icon-btn', 'aria-label': `Quitar ${it.nombre}`, onclick: () => {
+              c.items.splice(ii, 1);
+              if (!c.items.length) comidas.splice(ci, 1);
+              pintar();
+            } }, icon('x'))))))),
+        h('div', { class: 'total-comida num' }, h('b', null, `${fmt(total, 0)} kcal`), ` · ${fmt(prot, 0)} g de proteína en ${comidas.length} ${comidas.length === 1 ? 'comida' : 'comidas'}`),
+      ].filter(Boolean));
+      zona.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    };
+    caja.addEventListener('input', () => { if (comidas) { comidas = null; pintar(); } });
+    const calcular = accionOcupada('Calculando tu día…', async () => {
+      const texto = caja.value.trim();
+      if (texto.length < 5) throw new Error('Escribe lo que comiste en el día.');
+      const r = await api('apiInterpretarDia', S.token, texto);
+      comidas = r.comidas;
+      nota = r.nota || '';
+      pintar();
+    });
+    const guardar = accionOcupada('Guardando…', async () => {
+      const texto = caja.value.trim();
+      if (comidas && comidas.length) {
+        for (const c of comidas) {
+          await api('apiGuardarComida', S.token, { id: idComida(), fecha: d.fecha, hora: c.hora, momento: c.momento, texto: '', items: c.items, fuente: 'ia' });
+        }
+        cerrar();
+        toast(`Listo: ${comidas.length} ${comidas.length === 1 ? 'comida guardada' : 'comidas guardadas'}`);
+      } else {
+        if (!texto) throw new Error('Escribe lo que comiste en el día.');
+        if (puedeIA) throw new Error('Toca "Calcular con el coach" para revisar tus comidas antes de guardar.');
+        await api('apiGuardarComida', S.token, { id: idComida(), fecha: d.fecha, hora: horaAhora(), momento: 'otro', texto, items: [], fuente: 'pendiente' });
+        cerrar();
+        toast('Guardado: lo calculas cuando quieras');
+      }
+      await vistaNutricion();
+    });
+    return h('div', { class: 'registro-comida' },
+      h('p', { class: 'note', style: 'margin-top:0' }, 'Escríbelo como te acuerdes, en orden. ' + (puedeIA ? 'Tu coach lo reparte en desayuno, colaciones, comida y cena y calcula todo; tú lo revisas antes de guardar.' : 'Se guarda y lo calculas cuando actives el coach.')),
+      caja,
+      puedeIA ? h('button', { type: 'button', class: 'secondary calc', onclick: calcular }, icon('chat'), 'Calcular con el coach') : null,
+      zona,
+      h('div', { class: 'btns' }, h('button', { type: 'button', class: 'dark', onclick: guardar }, 'Guardar')),
+      h('p', { class: 'note' }, 'Las calorías son aproximadas. Si algo no cuadra, bórralo de la lista o regístralo aparte.'));
   });
 }
 
@@ -3354,7 +3451,7 @@ function pintarSemana(sem, editar) {
 
   const ia = S.inicio.ia;
   const finDeSemana = ['sab', 'dom'].includes(hoy.dia);
-  const proponer = ia && ia.disponible ? accion(async () => {
+  const proponer = ia && ia.disponible ? accionOcupada('Armando tu semana…', async () => {
     if (!ia.activa) return abrirCoach({});
     const r = await api('apiProponerSemana', S.token);
     S.inicio.ia.restantes = r.restantes;
@@ -3522,6 +3619,24 @@ function abrirPanelDia(d) {
       h('div', null, h('b', null, v.nombre), h('small', null, TEXTO_ESTADO[est] || (d.pasado ? 'Ya pasó' : 'Te toca'))));
 
     // Ya entrenaste ese día: se ve, no se cambia.
+    if (d.sesion && d.sesion.despues && d.pasado) {
+      const cap = capturaLibre({ id: 'despues' });
+      return h('div', { class: 'panel-dia' }, cab,
+        h('p', null, 'Lo registraste sin detalle. Escribe qué hiciste para que cuente en tu fatiga:'),
+        cap.nodo,
+        h('div', { class: 'btns' },
+          h('button', { type: 'button', class: 'secondary', onclick: () => { cerrar(); abrirDia(d); } }, 'Ver lo que hiciste'),
+          h('button', { type: 'button', class: 'dark', onclick: accion(async () => {
+            const datos = cap.datos();
+            if (cap.pendiente()) throw new Error('Toca "Que el coach lo acomode" para revisar tus series antes de guardar.');
+            if (!datos.texto && !datos.series.length) throw new Error('Escribe qué hiciste.');
+            const r = await api('apiGuardarNota', S.token, d.sesion.sesionId, datos);
+            S.semana = await api('apiSemana', S.token);
+            cerrar();
+            toast(r.guardadas ? `Se agregaron ${r.guardadas} series` : 'Nota guardada');
+            repintar();
+          }) }, 'Guardar')));
+    }
     if (d.sesion && (d.sesion.completada || d.pasado)) {
       return h('div', { class: 'panel-dia' }, cab,
         h('p', { class: 'note bloqueo' }, icon('lock'), ' Ya lo registraste. Lo que hiciste no se puede cambiar.'),
@@ -3541,20 +3656,33 @@ function abrirPanelDia(d) {
     // Un día que ya pasó sin entrenamiento: registrar lo que hiciste.
     if (d.pasado) {
       const min = inputNum('minPasado', S.inicio.usuario.minutosSesion || 60, { min: 10, max: 240, step: 5 });
+      const chipsCaja = h('div', null, chips);
+      const cap = capturaLibre({ id: 'pasado', alCambiar: (series) => {
+        const gs = gruposDeSeries(series);
+        if (!gs.length) return;
+        sel.splice(0, sel.length, ...gs);
+        chipsCaja.replaceChildren(selectorGrupos(sel, pintarResumen));
+        pintarResumen();
+      } });
       return h('div', { class: 'panel-dia' }, cab,
-        h('p', null, '¿Entrenaste este día y no lo anotaste? Elige qué hiciste.'),
-        chips, resumen,
+        h('h3', { class: 'sub' }, '¿Qué hiciste?'),
+        cap.nodo,
+        h('h3', { class: 'sub' }, 'Grupos que trabajaste'),
+        chipsCaja, resumen,
         campo('Minutos', min),
         h('div', { class: 'btns' },
           h('button', { type: 'button', class: 'secondary', onclick: cerrar }, 'No fui'),
           h('button', { type: 'button', class: 'dark', onclick: accion(async () => {
-            if (!sel.length) throw new Error('Elige qué entrenaste.');
-            S.semana = await api('apiRegistrarDiaPasado', S.token, d.fecha, sel, min.value);
+            const datos = cap.datos();
+            if (cap.pendiente()) throw new Error('Toca "Que el coach lo acomode" para revisar tus series antes de guardar.');
+            if (!sel.length && !datos.series.length) throw new Error('Elige qué entrenaste o escribe lo que hiciste.');
+            const sem = await api('apiRegistrarDiaPasado', S.token, d.fecha, sel, min.value, datos);
+            S.semana = sem;
             cerrar();
-            toast(`Listo: ${nombreDiaLargo(d.dia).toLowerCase()} quedó registrado`);
+            toast(sem.guardadas ? `Listo: ${sem.guardadas} series registradas el ${nombreDiaLargo(d.dia).toLowerCase()}` : `Listo: ${nombreDiaLargo(d.dia).toLowerCase()} quedó registrado`);
             repintar();
           }) }, 'Lo hice')),
-        h('p', { class: 'note' }, 'Se guarda sin series: cuenta para tu semana y tu racha. Ya registrado, no se puede cambiar.'));
+        h('p', { class: 'note' }, 'Las series cuentan para tu fatiga, tu semana y tu racha.'));
     }
     // Hoy sin empezar.
     if (d.hoy) {
@@ -3587,6 +3715,59 @@ function abrirPanelDia(d) {
         }) }, 'Guardar')),
       h('button', { type: 'button', class: 'link-btn', onclick: () => { cerrar(); pintarSemana(S.semana, { sel: d.dia }); } }, icon('sliders'), 'Intercambiar con otro día'));
   });
+}
+
+/** Texto libre de lo que hiciste; el coach lo convierte en series que tú revisas. Devuelve { nodo, datos() }. */
+function capturaLibre(o) {
+  const ia = S.inicio.ia || {};
+  const puede = !!(ia.disponible && ia.activa);
+  const caja = h('textarea', { rows: 5, maxlength: 2000, id: 'f-libre-' + (o.id || 'x'), 'aria-label': 'Lo que hiciste',
+    placeholder: 'Escribe toda tu rutina, con cómo la hiciste. Ej.: sentadilla 4 × 10 con 60 kg bajando en 3 segundos; prensa 2 series con 120 y 2 con 100; extensiones drop set de 40 a 30 y 20 al fallo; 20 min de caminadora.' });
+  const zona = h('div', { class: 'nota-prev', 'aria-live': 'polite' });
+  let r = null;
+  const pintar = () => {
+    if (!r) { zona.replaceChildren(); return; }
+    zona.replaceChildren(h('div', { class: 'nota-card' },
+      h('div', { class: 'k' }, icon('chat'), 'Esto entendió tu coach'),
+      r.resumen ? h('p', null, r.resumen) : null,
+      r.series.length ? h('ul', { class: 'nota-series' }, r.series.map((x, i) => h('li', null,
+        h('span', { class: 't' }, h('b', null, x.nombre), h('small', null, `${x.sinPeso ? 'Peso corporal' : fmt(x.peso) + ' kg'} × ${x.reps}${x.tecnica ? ' · ' + x.tecnica : ''}`)),
+        h('button', { type: 'button', class: 'icon-btn', 'aria-label': `Quitar ${x.nombre} ${x.reps} reps`, onclick: () => { r.series.splice(i, 1); pintar(); if (o.alCambiar) o.alCambiar(r.series); } }, icon('x')))))
+        : h('p', { class: 'muted' }, 'No encontró series; se guardará solo tu nota.')));
+  };
+  const interpretar = accionOcupada('Acomodando…', async () => {
+    const texto = caja.value.trim();
+    if (texto.length < 4) throw new Error('Escribe qué hiciste.');
+    r = await api('apiInterpretarNota', S.token, texto, []);
+    r.series = r.series.slice();
+    S.inicio.ia.restantes = r.restantes;
+    pintar();
+    if (o.alCambiar) o.alCambiar(r.series);
+  });
+  caja.addEventListener('input', () => { if (r) { r = null; pintar(); } });
+  const nodo = h('div', { class: 'captura-libre' },
+    caja,
+    puede ? h('button', { type: 'button', class: 'secondary', onclick: interpretar }, icon('chat'), 'Que el coach lo acomode') : null,
+    h('p', { class: 'note' }, puede ? 'Incluye variantes como bajar lento, pausas, drop sets o cambios de peso: tu coach las convierte en series, sabe qué tan fatigado estás y aprende cómo te gusta entrenar.' : 'Activa el coach para que lo convierta en series y cuente para tu fatiga; si no, se guarda como nota.'),
+    zona);
+  return {
+    nodo,
+    datos: () => ({ texto: caja.value.trim(), series: r ? r.series : [], aprendizaje: r ? r.aprendizaje : '' }),
+    pendiente: () => !!(caja.value.trim() && !r && puede),
+  };
+}
+
+/** Grupos de la rutina según los ejercicios de las series (sentadilla → pierna). */
+function gruposDeSeries(series) {
+  const deMusculo = {};
+  Object.entries(MUSCULOS_GRUPO).forEach(([g, ms]) => ms.forEach((m) => { deMusculo[m] = g; }));
+  const out = [];
+  series.forEach((x) => {
+    const e = ejercicioPorId(x.ejercicioId);
+    const g = e.grupo === 'cardio' ? 'cardio' : deMusculo[e.grupo];
+    if (g && !out.includes(g)) out.push(g);
+  });
+  return S.inicio.semana.grupos.map(([g]) => g).filter((g) => out.includes(g));
 }
 
 /** Tocar o mantener presionado: lo mismo, sin salir de la pantalla. */
@@ -4171,7 +4352,7 @@ function seccionNota(ses) {
   const ia = S.inicio.ia || {};
   const puede = !!(ia.disponible && ia.activa);
   const caja = h('textarea', {
-    id: 'f-nota', name: 'nota', rows: 3, maxlength: 600, 'aria-label': 'Lo que hiciste distinto',
+    id: 'f-nota', name: 'nota', rows: 3, maxlength: 2000, 'aria-label': 'Lo que hiciste distinto',
     placeholder: 'Ej.: en press de banca hice drop set: 60, 50 y 40 kg × 10, 8 y 8. Después superserie con fondos, 3 × 12.',
   });
   const zona = h('div', { class: 'nota-prev', 'aria-live': 'polite' });
@@ -4196,7 +4377,7 @@ function seccionNota(ses) {
     pintar();
     zona.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
   };
-  const interpretar = accion(async () => {
+  const interpretar = accionOcupada('Acomodando…', async () => {
     const texto = caja.value.trim();
     if (texto.length < 4) throw new Error('Escribe qué hiciste.');
     const r = await api('apiInterpretarNota', S.token, texto, ses.ejercicios.map((it) => ({ ejercicioId: it.ejercicioId })));
