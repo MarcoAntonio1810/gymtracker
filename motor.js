@@ -179,7 +179,7 @@ const SCHEMA = {
   SesionEjercicios: [
     ['seId', 's'], ['sesionId', 's'], ['userId', 's'], ['orden', 'n'], ['slot', 'n'],
     ['ejercicioId', 's'], ['ejercicioOriginalId', 's'], ['motivoSustitucion', 's'],
-    ['seriesObjetivo', 'n'], ['repsMin', 'n'], ['repsMax', 'n'], ['descansoSeg', 'n'],
+    ['seriesObjetivo', 'n'], ['repsMin', 'n'], ['repsMax', 'n'], ['descansoSeg', 'n'], ['bloque', 's'],
   ],
   Series: [
     ['serieId', 's'], ['seId', 's'], ['sesionId', 's'], ['userId', 's'], ['ejercicioId', 's'],
@@ -280,8 +280,14 @@ var Db = (function () {
       sh = spreadsheet().getSheetByName(table);
     }
     if (!sh) throw new Error('Falta la hoja "' + table + '". Ejecuta setup().');
+    // Columnas nuevas de una versión más reciente: se agregan solas (una revisión por ejecución).
+    if (!revisadas_[table] && SCHEMA[table] && typeof asegurarHoja_ === 'function') {
+      revisadas_[table] = true;
+      if (sh.getLastColumn() < SCHEMA[table].length) asegurarHoja_(spreadsheet(), table);
+    }
     return sh;
   }
+  const revisadas_ = {};
 
   function fromCell(type, v) {
     if (v instanceof Date) {
@@ -1691,6 +1697,7 @@ function detalleSesion_(u, ses) {
       return {
         seId: se.seId, orden: se.orden, slot: se.slot, ejercicioId: se.ejercicioId, original: se.ejercicioOriginalId,
         motivo: se.motivoSustitucion, series: se.seriesObjetivo, repsMin: se.repsMin, repsMax: se.repsMax, descanso: se.descansoSeg,
+        bloque: se.bloque || '',
         sinPeso: !(Number(e.incrementoKg) > 0), incrementoKg: Number(e.incrementoKg) || 0,
         sugerencia: sugerencia_(u, e, se.repsMin, se.repsMax, ses.sesionId, { descarga: !!ses.descarga, pesoCorporal: pc }),
         hechas: series.filter(function (s) { return s.seId === se.seId && s.tipo !== 'aproximacion'; })
@@ -1750,6 +1757,7 @@ function apiEntrenoHoy(token, opciones) {
 /** Plan de un día con el peso y las repeticiones que sugiere la app para cada ejercicio. */
 function planConSugerencias_(u, dia, minutos, fecha) {
   const plan = planDelDia_(u, dia, minutos, fecha);
+  aplicarBloquesPrevios_(u, plan.ejercicios);
   const pc = pesoCorporal_(u.userId);
   plan.ejercicios.forEach(function (it) {
     const e = Db.findOne('Ejercicios', function (x) { return x.ejercicioId === it.ejercicioId; });
@@ -1765,15 +1773,16 @@ function planConSugerencias_(u, dia, minutos, fecha) {
  * La semana actual de lunes a domingo: qué toca cada día, qué ya hiciste y qué ya no se puede mover.
  * En modo automático se muestra la semana sugerida y hoy lo que realmente sigue.
  */
-function semanaActual_(u, fecha) {
-  const lunes = lunesDe_(fecha);
+function semanaActual_(u, fecha, semanas) {
+  semanas = semanas === 1 ? 1 : 0;
+  const lunes = sumarDias_(lunesDe_(fecha), 7 * semanas);
   const domingo = sumarDias_(lunes, 6);
   const sp = u.splitPersonalizado;
   const modo = sp && sp.modo === 'grupos' && sp.dias ? 'grupos' : 'auto';
   const n = Math.max(1, Math.min(7, Number(u.diasSemana) || 3));
   const plantilla = modo === 'grupos' ? sp.dias : semanaSugerida_(sexoPlantilla_(u), DIAS_DEFECTO[n]);
-  const sesiones = Db.find('Sesiones', function (s) { return s.userId === u.userId && s.fecha >= lunes && s.fecha <= domingo; });
-  const sugHoy = modo === 'auto' ? diaSugerido_(u, fecha) : null;
+  const sesiones = semanas ? [] : Db.find('Sesiones', function (s) { return s.userId === u.userId && s.fecha >= lunes && s.fecha <= domingo; });
+  const sugHoy = modo === 'auto' && !semanas ? diaSugerido_(u, fecha) : null;
   const dias = SEMANA_ORDEN.map(function (d, i) {
     const f = sumarDias_(lunes, i);
     let grupos = normalizarGrupos_(plantilla[d] || []);
@@ -1794,7 +1803,7 @@ function semanaActual_(u, fecha) {
       } : null,
     };
   });
-  return { lunes: lunes, hoy: fecha, modo: modo, dias: dias };
+  return { lunes: lunes, hoy: fecha, modo: modo, dias: dias, proxima: !!semanas };
 }
 
 /* ------------------------------ Fatiga por músculo ------------------------------ */
@@ -2005,22 +2014,28 @@ function cambiosVsSugerido_(u, dias) {
     });
 }
 
-function apiSemana(token) {
+function apiSemana(token, semanas) {
   return responder_(function () {
     const u = usuarioDeToken_(token);
-    const sem = semanaActual_(u, hoy_());
-    sem.fatiga = fatiga_(u, hoy_());
+    const sem = semanaActual_(u, hoy_(), semanas);
+    if (!sem.proxima) sem.fatiga = fatiga_(u, hoy_());
     return sem;
   });
 }
 
 /** Vista previa de cualquier día (aunque hoy ya hayas entrenado): ejercicios con su peso sugerido. */
-function apiVistaPreviaDia(token, dia, minutos) {
+function apiVistaPreviaDia(token, dia, minutos, fecha) {
   return responder_(function () {
     const u = usuarioDeToken_(token);
     if (!diaDef_(dia)) throw new AppError('Ese día no existe.');
     const m = minutos ? num_(minutos, 15, 180, 'Los minutos') : (u.minutosSesion || 60);
-    return planConSugerencias_(u, dia, m, hoy_());
+    const hoy = hoy_();
+    // Un día que viene (hasta 3 semanas): se arma con su fecha, porque cada 4 semanas rotan algunos ejercicios.
+    const f = /^\d{4}-\d{2}-\d{2}$/.test(String(fecha || '')) && fecha > hoy && diasEntre_(hoy, fecha) <= 21 ? fecha : hoy;
+    const plan = planConSugerencias_(u, dia, m, f);
+    plan.fecha = f;
+    plan.bloqueNuevo = contexto_(u, f).semilla !== contexto_(u, hoy).semilla;
+    return plan;
   });
 }
 
@@ -2094,6 +2109,7 @@ function apiEmpezarEntreno(token, opciones) {
       if (!diaDef_(dia)) throw new AppError('Hoy es tu día de descanso. Elige qué entrenar si quieres ir de todos modos.');
       const minutos = opciones.minutos ? num_(opciones.minutos, 15, 180, 'Los minutos') : (u.minutosSesion || 60);
       const plan = planDelDia_(u, dia, minutos, fecha);
+      aplicarBloquesPrevios_(u, plan.ejercicios);
       if (!plan.ejercicios.length && !(plan.cardio.min > 0)) throw new AppError('Tu gym no tiene equipo para este día. Revisa "Mi gym" o elige otro día.');
       const sesionId = nuevoId_('S');
       const ses = {
@@ -2108,8 +2124,123 @@ function apiEmpezarEntreno(token, opciones) {
           seId: nuevoId_('E'), sesionId: sesionId, userId: u.userId, orden: i + 1, slot: it.slot,
           ejercicioId: it.ejercicioId, ejercicioOriginalId: '', motivoSustitucion: '',
           seriesObjetivo: it.series, repsMin: it.repsMin, repsMax: it.repsMax, descansoSeg: it.descanso,
+          bloque: it.bloque || '',
         };
       }));
+      return detalleSesion_(u, ses);
+    });
+  });
+}
+
+/* ------------------------------ Series combinadas (bi-series, tri-series, circuitos) ------------------------------ */
+const MAX_BLOQUE = 5;
+const DIAS_BLOQUES = 60;
+
+function nombreBloque_(n) {
+  return n === 2 ? 'Biserie' : n === 3 ? 'Triserie' : n >= 4 ? 'Circuito' : 'Serie normal';
+}
+
+/** Combinaciones que ya hiciste (las más recientes primero): listas de ejercicioId. */
+function bloquesPrevios_(u) {
+  const desde = sumarDias_(hoy_(), -DIAS_BLOQUES);
+  const fechas = {};
+  Db.find('Sesiones', function (s) { return s.userId === u.userId && s.fecha >= desde; })
+    .forEach(function (s) { fechas[s.sesionId] = s.fecha + (s.creado || ''); });
+  const grupos = {};
+  Db.find('SesionEjercicios', function (x) { return x.userId === u.userId && x.bloque && fechas[x.sesionId]; })
+    .forEach(function (x) {
+      const k = x.sesionId + '|' + x.bloque;
+      (grupos[k] = grupos[k] || { cuando: fechas[x.sesionId], ids: [] }).ids.push({ id: x.ejercicioId, orden: Number(x.orden) || 0 });
+    });
+  const vistos = {};
+  return Object.keys(grupos).map(function (k) { return grupos[k]; })
+    .filter(function (g) { return g.ids.length >= 2; })
+    .sort(function (a, b) { return b.cuando.localeCompare(a.cuando); })
+    .map(function (g) { return g.ids.sort(function (a, b) { return a.orden - b.orden; }).map(function (x) { return x.id; }); })
+    .filter(function (ids) {
+      const clave = ids.slice().sort().join('+');
+      if (vistos[clave]) return false;
+      vistos[clave] = true;
+      return true;
+    });
+}
+
+/** Si ya combinaste estos ejercicios antes, el plan los trae juntos y en el mismo orden. */
+function aplicarBloquesPrevios_(u, items) {
+  if (!items || items.length < 2) return items;
+  const previos = bloquesPrevios_(u);
+  if (!previos.length) return items;
+  const libre = {};
+  items.forEach(function (it) { if (!it.bloque) libre[it.ejercicioId] = it; });
+  let n = 0;
+  previos.forEach(function (ids) {
+    if (!ids.every(function (id) { return libre[id]; })) return;
+    const b = 'B' + (++n);
+    ids.forEach(function (id) { libre[id].bloque = b; delete libre[id]; });
+  });
+  if (!n) return items;
+  // Junta cada bloque donde aparece su primer ejercicio.
+  const orden = [];
+  items.forEach(function (it) {
+    if (orden.indexOf(it) >= 0) return;
+    if (!it.bloque) { orden.push(it); return; }
+    const ids = previos.filter(function (p) { return p.indexOf(it.ejercicioId) >= 0; })[0] || [];
+    const delBloque = items.filter(function (x) { return x.bloque === it.bloque; })
+      .sort(function (a, c) { return ids.indexOf(a.ejercicioId) - ids.indexOf(c.ejercicioId); });
+    delBloque.forEach(function (x) { orden.push(x); });
+  });
+  items.splice.apply(items, [0, items.length].concat(orden));
+  return items;
+}
+
+/** Une 2 a 5 ejercicios del entrenamiento de hoy en una serie combinada, en el orden que los eliges. */
+function apiAgruparEjercicios(token, sesionId, seIds) {
+  return responder_(function () {
+    const u = usuarioDeToken_(token);
+    const ses = sesionPropia_(u, sesionId);
+    if (ses.completada || ses.fecha !== hoy_()) throw new AppError('Solo puedes combinar ejercicios del entrenamiento de hoy.');
+    const ids = (Array.isArray(seIds) ? seIds : []).filter(function (x, i, a) { return x && a.indexOf(x) === i; });
+    if (ids.length < 2) throw new AppError('Elige al menos 2 ejercicios para combinar.');
+    if (ids.length > MAX_BLOQUE) throw new AppError('Máximo ' + MAX_BLOQUE + ' ejercicios por circuito.');
+    return Db.withLock(function () {
+      const todos = Db.find('SesionEjercicios', function (x) { return x.sesionId === sesionId; })
+        .sort(function (a, b) { return a.orden - b.orden; });
+      const elegidos = ids.map(function (id) { return todos.filter(function (x) { return x.seId === id; })[0]; });
+      if (elegidos.some(function (x) { return !x; })) throw new AppError('Ese ejercicio no está en tu entrenamiento de hoy.');
+      const bloque = 'B' + Utilities.getUuid().slice(0, 6);
+      const viejos = {};
+      elegidos.forEach(function (x) { if (x.bloque) viejos[x.bloque] = true; x.bloque = bloque; });
+      // Orden: el bloque queda donde estaba el primero de ellos; los demás conservan su lugar.
+      const inicio = Math.min.apply(null, elegidos.map(function (x) { return todos.indexOf(x); }));
+      const resto = todos.filter(function (x) { return elegidos.indexOf(x) < 0; });
+      const antes = resto.filter(function (x) { return todos.indexOf(x) < inicio; });
+      const despues = resto.filter(function (x) { return todos.indexOf(x) > inicio; });
+      const nuevo = antes.concat(elegidos, despues);
+      // Un bloque viejo que se quedó con un solo ejercicio vuelve a ser serie normal.
+      Object.keys(viejos).forEach(function (b) {
+        const quedan = nuevo.filter(function (x) { return x.bloque === b; });
+        if (quedan.length === 1) quedan[0].bloque = '';
+      });
+      Db.updateRows('SesionEjercicios', nuevo.map(function (x, i) { return [x, { orden: i + 1, bloque: x.bloque || '' }]; }));
+      return detalleSesion_(u, ses);
+    });
+  });
+}
+
+/** Saca un ejercicio de su serie combinada (vuelve a ser serie normal). */
+function apiSepararEjercicio(token, seId) {
+  return responder_(function () {
+    const u = usuarioDeToken_(token);
+    const se = seDeUsuario_(u, seId);
+    const ses = sesionPropia_(u, se.sesionId);
+    if (ses.completada || ses.fecha !== hoy_()) throw new AppError('Solo puedes cambiar el entrenamiento de hoy.');
+    return Db.withLock(function () {
+      if (!se.bloque) return detalleSesion_(u, ses);
+      const delBloque = Db.find('SesionEjercicios', function (x) { return x.sesionId === se.sesionId && x.bloque === se.bloque; });
+      const cambios = [[delBloque.filter(function (x) { return x.seId === seId; })[0], { bloque: '' }]];
+      const quedan = delBloque.filter(function (x) { return x.seId !== seId; });
+      if (quedan.length === 1) cambios.push([quedan[0], { bloque: '' }]);
+      Db.updateRows('SesionEjercicios', cambios);
       return detalleSesion_(u, ses);
     });
   });
@@ -5326,12 +5457,25 @@ function escaparHtml_(s) {
   g.addEventListener('pagehide', () => { guardarYa(); });
   setInterval(() => { if (document.visibilityState === 'visible' && meta.token) sincronizar().catch(() => {}); }, 120000);
 
+  // En iPhone la app instalada se reanuda de memoria y casi nunca revisa si hay versión nueva:
+  // se revisa al volver a primer plano (máximo cada 10 min) y cuando la persona lo pide.
+  let registro = null;
+  let ultimaRevision = 0;
+  const buscarVersion = (forzar) => {
+    if (!registro || !estado.enLinea) return Promise.resolve(false);
+    if (!forzar && Date.now() - ultimaRevision < 600000) return Promise.resolve(false);
+    ultimaRevision = Date.now();
+    return registro.update().then(() => !!(registro.installing || registro.waiting)).catch(() => false);
+  };
   if (CFG.sw && 'serviceWorker' in g.navigator) {
     const habia = !!g.navigator.serviceWorker.controller;
-    g.navigator.serviceWorker.register('sw.js').catch((e) => console.warn('Sin modo sin conexión', e));
+    g.navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' })
+      .then((r) => { registro = r; ultimaRevision = Date.now(); })
+      .catch((e) => console.warn('Sin modo sin conexión', e));
     g.navigator.serviceWorker.addEventListener('controllerchange', () => {
       if (habia) g.dispatchEvent(new CustomEvent('gym-version'));
     });
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') buscarVersion(false); });
   }
 
   const esIOS = /iPad|iPhone|iPod/.test(g.navigator.userAgent) || (g.navigator.platform === 'MacIntel' && g.navigator.maxTouchPoints > 1);
@@ -5339,6 +5483,9 @@ function escaparHtml_(s) {
 
   g.GymLocal = {
     api,
+    version: CFG.version,
+    /** Busca una versión nueva ahora; true si encontró una (se instala y avisa con 'gym-version'). */
+    buscarVersion: () => buscarVersion(true),
     sincronizar: (o) => sincronizarAhora(o),
     estado: resumen,
     listo,

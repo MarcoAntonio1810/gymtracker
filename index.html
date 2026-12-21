@@ -970,6 +970,37 @@
   .dia-comida .comida-cab .num { white-space: nowrap; flex: none; }
   .dia-comida h3 { margin: 0; font-size: 14px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
   .registro-comida textarea { width: 100%; }
+  .version-app { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 24px; }
+  .version-app button { width: auto; }
+  /* Series combinadas */
+  .combinar-btn { width: 100%; display: flex; align-items: center; justify-content: center; gap: 8px; margin: 12px 0 4px; }
+  .bloque-ej { border-left: 3px solid var(--accent); padding-left: 10px; margin: 16px 0; }
+  .bloque-ej .bloque-cab { display: grid; gap: 2px; margin-bottom: 8px; }
+  .bloque-ej .bloque-cab b { font-size: 13px; text-transform: uppercase; letter-spacing: .05em; color: var(--accent); }
+  .bloque-ej > .ex-card { margin-top: 8px; }
+  .etq-bloque { display: inline-block; min-width: 26px; padding: 1px 6px; margin-right: 6px; border-radius: 6px; background: var(--accent); color: #fff; font-size: 12px; text-align: center; }
+  .combinar-lista { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+  .combinar-op { width: 100%; display: grid; grid-template-columns: 28px 48px 1fr; align-items: center; gap: 10px; padding: 8px 10px; text-align: left; background: var(--surface, #f4f4f4); color: inherit; border: 2px solid transparent; }
+  .combinar-op.on { border-color: var(--accent); }
+  .combinar-op .num-sel { width: 26px; height: 26px; border-radius: 50%; border: 2px solid var(--line, #ccc); display: grid; place-items: center; font-weight: 700; font-size: 13px; }
+  .combinar-op.on .num-sel { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .combinar-op img, .combinar-op .pic { width: 48px; height: 48px; }
+  .combinar-op .t { display: grid; }
+  .ex-list li.en-bloque { border-left: 3px solid var(--accent); padding-left: 8px; }
+  .ex-list .bloque-tag { display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: var(--accent); margin: 4px 0; }
+  .ex-list .bloque-tag svg { width: 14px; height: 14px; }
+  .tabs-semana { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; border-radius: 12px; background: var(--surface, #f2f2f2); margin: 4px 0 14px; }
+  .tabs-semana .tab { min-height: 40px; background: transparent; color: inherit; font-weight: 600; box-shadow: none; }
+  .tabs-semana .tab.on { background: var(--ink, #111); color: #fff; }
+  .panel-prev .ex-list { margin-top: 4px; }
+  .panel-prev .spin, .note .spin { width: 12px; height: 12px; vertical-align: -1px; }
+  /* Deslizar para eliminar */
+  .swipe { position: relative; overflow: hidden; border-radius: 12px; margin-top: 6px; }
+  .swipe-capa { position: relative; z-index: 1; touch-action: pan-y; background: var(--surface); border-radius: 12px; will-change: transform; }
+  .swipe-capa > .comida { margin: 0; width: 100%; }
+  .swipe-borrar { position: absolute; inset: 0 0 0 auto; width: 100%; display: flex; align-items: center; justify-content: flex-end; gap: 6px; padding: 0 22px; border-radius: 12px; background: var(--bad, #d92d20); color: #fff; font-weight: 600; }
+  .swipe-borrar svg { width: 18px; height: 18px; }
+  .swipe.saliendo { opacity: .4; pointer-events: none; transition: opacity .2s; }
 </style>
 
   </head>
@@ -989,8 +1020,8 @@
     <div id="toast" role="status" aria-live="polite"></div>
     <div id="loader" hidden></div>
     <div id="modal-root"></div>
-    <script>window.GYM_CONFIG = {"api": "https://script.google.com/macros/s/AKfycbwtID9_x3pXaHiZ3Is3E4W7thsRwyJ_sRuGHjNi89bUq7JqKnKTFtA21WZnbEZtS9xGog/exec", "version": "20261220-98c61d30"};</script>
-<script src="motor.js?v=20261220-98c61d30"></script>
+    <script>window.GYM_CONFIG = {"api": "https://script.google.com/macros/s/AKfycbwtID9_x3pXaHiZ3Is3E4W7thsRwyJ_sRuGHjNi89bUq7JqKnKTFtA21WZnbEZtS9xGog/exec", "version": "20261220-07d6a3d2"};</script>
+<script src="motor.js?v=20261220-07d6a3d2"></script>
 <script>
 'use strict';
 {
@@ -1042,6 +1073,7 @@ const ICONS = {
   stethoscope: '<path d="M5 3H4v6a5 5 0 0 0 10 0V3h-1"/><path d="M9 14v1.5a5.5 5.5 0 0 0 11 0V13"/><circle cx="20" cy="11" r="2"/>',
   sliders: '<path d="M20 7h-9M14 17H4"/><circle cx="17" cy="17" r="3"/><circle cx="7" cy="7" r="3"/>',
   plus: '<path d="M12 5v14M5 12h14"/>',
+  layers: '<path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="m3 13 9 5 9-5"/>',
   chevron: '<path d="m9 18 6-6-6-6"/>',
   search: '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
   camera: '<path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1Z"/><circle cx="12" cy="13.5" r="3.5"/>',
@@ -1980,11 +2012,72 @@ function listaComidas(d) {
   return h('div', { class: 'comidas' }, orden.map((m) => h('div', { class: 'comida-grupo' },
     h('div', { class: 'comida-cab' }, h('h3', null, MOMENTO_NOMBRE[m] || 'Colación'),
       h('span', { class: 'num muted' }, `${fmt(grupos[m].reduce((s, c) => s + (Number(c.kcal) || 0), 0), 0)} kcal`)),
-    grupos[m].map((c) => h('button', { type: 'button', class: 'comida' + (c.fuente === 'pendiente' ? ' pendiente' : ''), onclick: () => abrirRegistroComida(d, c) },
-      h('span', { class: 't' },
-        h('b', null, c.items && c.items.length ? c.items.map((it) => it.nombre).join(', ') : c.texto),
-        h('small', null, c.fuente === 'pendiente' ? 'Sin calcular · toca para calcular' : `${c.hora} · P ${fmt(c.proteinaG, 0)} · C ${fmt(c.carbosG, 0)} · G ${fmt(c.grasaG, 0)}`)),
-      h('span', { class: 'num kcal' }, c.fuente === 'pendiente' ? '—' : fmt(c.kcal, 0)))))));
+    grupos[m].map((c) => {
+      const nombre = c.items && c.items.length ? c.items.map((it) => it.nombre).join(', ') : c.texto;
+      return deslizable(h('button', { type: 'button', class: 'comida' + (c.fuente === 'pendiente' ? ' pendiente' : ''), onclick: () => abrirRegistroComida(d, c) },
+        h('span', { class: 't' },
+          h('b', null, nombre),
+          h('small', null, c.fuente === 'pendiente' ? 'Sin calcular · toca para calcular' : `${c.hora} · P ${fmt(c.proteinaG, 0)} · C ${fmt(c.carbosG, 0)} · G ${fmt(c.grasaG, 0)}`)),
+        h('span', { class: 'num kcal' }, c.fuente === 'pendiente' ? '—' : fmt(c.kcal, 0))),
+      `Eliminar ${nombre}`, async () => {
+        await api('apiBorrarComida', S.token, c.id);
+        toast('Comida eliminada');
+        await vistaNutricion(d.fecha === d.hoy ? null : d.fecha);
+      });
+    }))));
+}
+
+/** Desliza a la izquierda para que aparezca "Eliminar" (como en iPhone). Deslizar hasta el fondo elimina de una vez. */
+let deslizadoAbierto = null;
+function deslizable(contenido, etiqueta, alBorrar) {
+  const ANCHO = 92;
+  const borrar = h('button', { type: 'button', class: 'swipe-borrar', 'aria-label': etiqueta, tabindex: -1 }, icon('trash'), h('span', null, 'Eliminar'));
+  const capa = h('div', { class: 'swipe-capa' }, contenido);
+  const fila = h('div', { class: 'swipe' }, borrar, capa);
+  let x0 = 0, y0 = 0, dx = 0, base = 0, arrastrando = false, movio = false, id = null;
+  const poner = (x, anim) => { capa.style.transition = anim ? 'transform .2s ease' : 'none'; capa.style.transform = x ? `translateX(${x}px)` : ''; };
+  const cerrar = () => { base = 0; poner(0, true); borrar.tabIndex = -1; if (deslizadoAbierto === cerrar) deslizadoAbierto = null; };
+  const abrir = () => {
+    if (deslizadoAbierto && deslizadoAbierto !== cerrar) deslizadoAbierto();
+    base = -ANCHO; poner(-ANCHO, true); borrar.tabIndex = 0; deslizadoAbierto = cerrar;
+  };
+  const eliminar = accion(async () => {
+    fila.classList.add('saliendo');
+    try { await alBorrar(); } catch (e) { fila.classList.remove('saliendo'); cerrar(); throw e; }
+  });
+  borrar.addEventListener('click', eliminar);
+  capa.addEventListener('pointerdown', (e) => {
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    x0 = e.clientX; y0 = e.clientY; dx = 0; arrastrando = false; movio = false; id = e.pointerId;
+  });
+  capa.addEventListener('pointermove', (e) => {
+    if (id !== e.pointerId) return;
+    const mx = e.clientX - x0, my = e.clientY - y0;
+    if (!arrastrando) {
+      if (Math.abs(mx) < 8 || Math.abs(mx) < Math.abs(my)) return;
+      arrastrando = true; movio = true;
+      try { capa.setPointerCapture(e.pointerId); } catch (_) {}
+    }
+    dx = Math.min(0, Math.max(-fila.clientWidth, base + mx));
+    poner(dx, false);
+  });
+  const soltar = (e) => {
+    if (id !== e.pointerId) return;
+    id = null;
+    if (!arrastrando) return;
+    arrastrando = false;
+    if (dx < -fila.clientWidth * 0.6) { poner(-fila.clientWidth, true); eliminar(); }
+    else if (dx < -ANCHO / 2) abrir();
+    else cerrar();
+  };
+  capa.addEventListener('pointerup', soltar);
+  capa.addEventListener('pointercancel', soltar);
+  // Si deslizaste, no abre la comida; si estaba abierta, el toque la cierra.
+  capa.addEventListener('click', (e) => {
+    if (movio) { e.stopPropagation(); e.preventDefault(); movio = false; return; }
+    if (base) { e.stopPropagation(); e.preventDefault(); cerrar(); }
+  }, true);
+  return fila;
 }
 
 function controlAgua(d) {
@@ -3460,6 +3553,7 @@ function pintarSemana(sem, editar) {
 
   montar(
     h('div', { class: 'sem-head' }, h('h1', null, 'Tu semana'), h('span', { class: 'muted' }, rangoSemana(sem))),
+    tabsSemana('esta'),
     hero,
     h('p', { class: 'sem-meta' }, `${hechos} de ${planeados} entrenamientos hechos`, sem.modo === 'auto' ? ' · semana automática' : ''),
     lineaSemana(sem.dias, { alTocar: abrirPanelDia }),
@@ -3613,7 +3707,7 @@ function abrirPanelDia(d) {
   const est = estadoDia(d);
   const v = vistaDeDia(d);
   const titulo = `${nombreDiaLargo(d.dia)} ${Number(d.fecha.slice(8))}${d.hoy ? ' · hoy' : ''}`;
-  const repintar = () => pintarSemana(S.semana, null);
+  const repintar = () => (d.proximaSemana ? verProximaSemana() : pintarSemana(S.semana, null));
   abrirModal(titulo, (cerrar) => {
     const cab = h('div', { class: 'panel-dia-cab' }, h('span', { class: 'emo' }, cuerpoDia(v.grupos)),
       h('div', null, h('b', null, v.nombre), h('small', null, TEXTO_ESTADO[est] || (d.pasado ? 'Ya pasó' : 'Te toca'))));
@@ -3649,7 +3743,23 @@ function abrirPanelDia(d) {
     }
     const sel = (d.grupos || []).slice();
     const resumen = h('p', { class: 'note' });
-    const pintarResumen = () => { resumen.textContent = sel.length ? `Elegiste: ${nombreGrupos(sel).toLowerCase()}.` : 'Sin grupos: descanso.'; };
+    const futuro = !d.pasado && !d.hoy;
+    const prev = futuro ? h('div', { class: 'panel-prev', 'aria-live': 'polite' }) : null;
+    let tPrev = null;
+    const cargarPrev = () => {
+      if (!prev) return;
+      clearTimeout(tPrev);
+      if (!sel.length) { prev.replaceChildren(h('p', { class: 'note' }, 'Ese día descansas.')); return; }
+      prev.replaceChildren(h('p', { class: 'note' }, h('span', { class: 'spin', 'aria-hidden': 'true' }), ' Armando tu rutina…'));
+      tPrev = setTimeout(async () => {
+        const clave = claveDe(sel);
+        try {
+          const p = await api('apiVistaPreviaDia', S.token, clave, 0, d.fecha);
+          if (clave === claveDe(sel)) prev.replaceChildren(previaCompacta(p));
+        } catch (e) { prev.replaceChildren(h('p', { class: 'note' }, e.message || 'No se pudo armar la rutina.')); }
+      }, 250);
+    };
+    const pintarResumen = () => { resumen.textContent = sel.length ? `Elegiste: ${nombreGrupos(sel).toLowerCase()}.` : 'Sin grupos: descanso.'; cargarPrev(); };
     pintarResumen();
     const chips = selectorGrupos(sel, pintarResumen);
 
@@ -3705,6 +3815,7 @@ function abrirPanelDia(d) {
     // Un día que viene.
     return h('div', { class: 'panel-dia' }, cab,
       h('p', null, '¿Qué vas a hacer este día?'), chips, resumen,
+      h('h3', { class: 'sub' }, 'Los ejercicios que te tocan'), prev,
       h('div', { class: 'btns' },
         h('button', { type: 'button', class: 'secondary', onclick: () => { cerrar(); vistaPreviaDia(Object.assign({}, d, { grupos: sel.slice(), clave: claveDe(sel), nombre: sel.length ? nombreGrupos(sel) : 'Descanso' })); } }, 'Ver la rutina'),
         h('button', { type: 'button', class: 'dark', onclick: accion(async () => {
@@ -3713,8 +3824,56 @@ function abrirPanelDia(d) {
           toast(`Guardado: los ${nombreDiaLargo(d.dia).toLowerCase()} serán ${sel.length ? nombreGrupos(sel).toLowerCase() : 'descanso'}`);
           repintar();
         }) }, 'Guardar')),
-      h('button', { type: 'button', class: 'link-btn', onclick: () => { cerrar(); pintarSemana(S.semana, { sel: d.dia }); } }, icon('sliders'), 'Intercambiar con otro día'));
+      h('button', { type: 'button', class: 'link-btn', onclick: () => { cerrar(); if (d.proximaSemana) pintarSemana(S.semanaProx, { sel: d.dia, proxima: true }); else pintarSemana(S.semana, { sel: d.dia }); } }, icon('sliders'), 'Intercambiar con otro día'));
   });
+}
+
+/** Lista corta de ejercicios de un día que viene (en el panel del día). */
+function previaCompacta(p) {
+  if (!p.ejercicios.length && !(p.cardio && p.cardio.min)) return h('p', { class: 'note' }, 'Tu gym no tiene equipo para este día. Revisa "Mi gym".');
+  return h('div', null,
+    p.bloqueNuevo ? h('p', { class: 'note aviso-bloque' }, icon('info'), ' Empiezas un bloque nuevo: cambian algunos ejercicios para que sigas progresando.') : null,
+    listaPlan(p),
+    p.cardio && p.cardio.min ? h('p', { class: 'note' }, icon('activity'), ` Al final: ${p.cardio.min} min de cardio.`) : null,
+    h('p', { class: 'note' }, `~${p.estimado} min. Los pesos se recalculan con cada entrenamiento que hagas antes de ese día.`));
+}
+
+/** La semana que viene, con lo que te toca cada día. */
+function verProximaSemana() {
+  tarea(async () => {
+    S.semanaProx = await api('apiSemana', S.token, 1);
+    pintarProximaSemana(S.semanaProx);
+  }).catch(() => {});
+}
+
+function tabsSemana(activa) {
+  const tab = (id, texto, fn) => h('button', { type: 'button', class: 'tab' + (activa === id ? ' on' : ''), 'aria-pressed': String(activa === id), onclick: activa === id ? null : fn }, texto);
+  return h('div', { class: 'tabs-semana', role: 'group', 'aria-label': 'Semana' },
+    tab('esta', 'Esta semana', () => vistaEntrenar()),
+    tab('prox', 'Próxima semana', verProximaSemana));
+}
+
+function pintarProximaSemana(sem) {
+  const dias = sem.dias.map((d) => Object.assign({}, d, { proximaSemana: true }));
+  const planeados = dias.filter((d) => d.grupos.length).length;
+  const ia = S.inicio.ia;
+  const proponer = ia && ia.disponible ? accionOcupada('Armando tu semana…', async () => {
+    if (!ia.activa) return abrirCoach({});
+    const r = await api('apiProponerSemana', S.token);
+    S.inicio.ia.restantes = r.restantes;
+    pintarSemana(sem, { dias: r.dias, proxima: true, razon: r.razon });
+  }) : null;
+  montar(
+    h('div', { class: 'sem-head' }, h('h1', null, 'Próxima semana'), h('span', { class: 'muted' }, rangoSemana(sem))),
+    tabsSemana('prox'),
+    h('p', { class: 'sem-meta' }, `${planeados} ${planeados === 1 ? 'entrenamiento' : 'entrenamientos'} planeados`, sem.modo === 'auto' ? ' · semana automática' : ''),
+    lineaSemana(dias, { alTocar: abrirPanelDia }),
+    h('p', { class: 'note tl-ayuda' }, 'Toca un día para ver sus ejercicios o cambiar lo que harás.'),
+    h('div', { class: 'alert info' }, icon('activity'), h('div', { class: 'body' },
+      h('b', null, 'Se va adaptando. '), 'Cada vez que entrenas, la app recalcula pesos y repeticiones con lo que hiciste; si cambias tu equipo en Mi gym o combinas ejercicios, también lo toma en cuenta.')),
+    h('div', { class: 'sem-acciones' },
+      h('button', { type: 'button', class: 'secondary', onclick: () => pintarSemana(sem, { sel: null, proxima: true }) }, icon('sliders'), 'Reacomodar mi semana'),
+      proponer ? h('button', { type: 'button', class: 'secondary', onclick: proponer }, icon('chat'), 'Que el coach la arme') : null));
 }
 
 /** Texto libre de lo que hiciste; el coach lo convierte en series que tú revisas. Devuelve { nodo, datos() }. */
@@ -3814,10 +3973,15 @@ function textoSugerencia(it) {
 }
 
 function listaPlan(p) {
-  return h('ul', { class: 'ex-list' }, p.ejercicios.map((it) => {
+  const tam = {};
+  p.ejercicios.forEach((it) => { if (it.bloque) tam[it.bloque] = (tam[it.bloque] || 0) + 1; });
+  return h('ul', { class: 'ex-list' }, p.ejercicios.map((it, k) => {
     const ej = ejercicioPorId(it.ejercicioId);
     const sg = it.sugerencia;
-    return h('li', null, h('button', { type: 'button', onclick: () => abrirEjercicio(ej) },
+    const inicioBloque = it.bloque && (k === 0 || p.ejercicios[k - 1].bloque !== it.bloque);
+    return h('li', { class: it.bloque ? 'en-bloque' + (inicioBloque ? ' inicio-bloque' : '') : '' },
+      inicioBloque ? h('span', { class: 'bloque-tag' }, icon('layers'), `${NOMBRE_BLOQUE(tam[it.bloque])} (como la última vez)`) : null,
+      h('button', { type: 'button', onclick: () => abrirEjercicio(ej) },
       pic(ej.imagenes[0], 's64'),
       h('span', { class: 't' }, h('b', null, ej.nombre), h('small', null, textoSeries(it)),
         h('small', { class: 'sug' + (sg.sube ? ' sube' : sg.baja ? ' baja' : '') }, textoSugerencia(it))),
@@ -3848,8 +4012,8 @@ function vistaPreviaDia(d) {
     return;
   }
   tarea(async () => {
-    const p = await api('apiVistaPreviaDia', S.token, d.clave);
-    montar(volverSemana(),
+    const p = await api('apiVistaPreviaDia', S.token, d.clave, 0, d.fecha);
+    montar(d.proximaSemana ? h('button', { type: 'button', class: 'link-back', onclick: verProximaSemana }, icon('chevron', 'izq'), 'Próxima semana') : volverSemana(),
       cabeceraDia(d, d.nombre, d.grupos, h('div', { class: 'facts' },
         h('span', null, icon('dumbbell'), `${p.ejercicios.length} ejercicios`),
         h('span', null, icon('clock'), `~${p.estimado} min`),
@@ -3857,8 +4021,10 @@ function vistaPreviaDia(d) {
       d.pasado ? h('div', { class: 'alert info' }, icon('info'), h('div', { class: 'body' }, 'Este día ya pasó y no entrenaste. Si quieres, hazlo hoy.')) : null,
       h('div', { class: 'btns' },
         hoyLibre ? h('button', { type: 'button', class: 'dark', onclick: () => { S.ent = { dia: d.clave, minutos: 0 }; vistaHoy(true); } }, 'Entrenar esto hoy') : null,
-        d.bloqueado ? null : h('button', { type: 'button', class: 'secondary', onclick: () => pintarSemana(S.semana, { sel: d.dia }) }, icon('sliders'), 'Cambiar este día')),
-      seccion('Lo que te toca', h('p', { class: 'note' }, 'Pesos y repeticiones que te sugiere la app según cómo te fue la última vez. Al entrenar los confirmas o los cambias.'), listaPlan(p)),
+        d.bloqueado ? null : h('button', { type: 'button', class: 'secondary', onclick: () => (d.proximaSemana ? pintarSemana(S.semanaProx, { sel: d.dia, proxima: true }) : pintarSemana(S.semana, { sel: d.dia })) }, icon('sliders'), 'Cambiar este día')),
+      p.bloqueNuevo ? h('div', { class: 'alert info' }, icon('info'), h('div', { class: 'body' }, 'Ese día empiezas un bloque nuevo: cambian algunos ejercicios para que sigas progresando.')) : null,
+      seccion('Lo que te toca', h('p', { class: 'note' }, d.pasado || d.hoy ? 'Pesos y repeticiones que te sugiere la app según cómo te fue la última vez. Al entrenar los confirmas o los cambias.'
+        : 'Pesos y repeticiones según cómo te fue la última vez. Se van ajustando con cada entrenamiento que hagas antes de ese día.'), listaPlan(p)),
       burbujaCoach(() => 'Está viendo la rutina del ' + nombreDiaLargo(d.dia).toLowerCase() + '. ' + textoPlanIA(d.nombre, p.ejercicios), chipsEjercicios(p.ejercicios)));
   }).catch(() => {});
 }
@@ -4267,6 +4433,7 @@ function tarjetaEjercicio(ses, it, i) {
           else if (yaEstaba) toast('Serie corregida');
           if (!yaEstaba) {
             if (prueba) iniciarDescanso(60, 'serie de prueba');
+            else if (it.bloque) descansoEnBloque(ses, it);
             else if (it.hechas.length < total() || i < ses.ejercicios.length - 1) iniciarDescanso(it.descanso, ej.nombre);
             if (acciones.contains(ocupado)) ocupado.remove();
           }
@@ -4310,14 +4477,19 @@ function tarjetaEjercicio(ses, it, i) {
     },
   }, icon('plus'), 'Serie');
   const ocupado = h('button', { type: 'button', class: 'secondary', onclick: () => abrirAlternativas(ses, it) }, 'Cambiar ejercicio');
-  const acciones = h('div', { class: 'ex-actions' }, extra, it.hechas.length || it.prueba.length ? null : ocupado);
+  const separar = it.bloque && !ses.completada ? h('button', { type: 'button', class: 'secondary', onclick: accion(async () => {
+    const r = await api('apiSepararEjercicio', S.token, it.seId);
+    toast(`${ej.nombre} vuelve a serie normal`);
+    pintarSesion(r, true);
+  }) }, 'Separar') : null;
+  const acciones = h('div', { class: 'ex-actions' }, extra, it.hechas.length || it.prueba.length ? null : ocupado, separar);
 
   card.append(
     h('div', { class: 'ex-top' },
       h('span', { role: 'button', tabindex: 0, 'aria-label': `Ver cómo se hace ${ej.nombre}`, onclick: () => abrirEjercicio(ej),
         onkeydown: (e) => { if (e.key === 'Enter') abrirEjercicio(ej); } }, pic(ej.imagenes[0], '')),
       h('div', { class: 't' },
-        h('span', { class: 'orden' }, `${i + 1} de ${ses.ejercicios.length}`),
+        h('span', { class: 'orden' }, it.etiqueta ? h('b', { class: 'etq-bloque' }, it.etiqueta) : null, `${i + 1} de ${ses.ejercicios.length}`),
         h('h3', null, ej.nombre),
         h('span', { class: 'meta' }, textoSeries(it)),
         it.motivo ? h('span', { class: 'meta' }, `Cambiado: ${TEXTO_MOTIVO[it.motivo] || it.motivo}`) : null,
@@ -4328,6 +4500,102 @@ function tarjetaEjercicio(ses, it, i) {
       bloquePrueba, filas, acciones, valoracion].filter(Boolean));
   marcarCompleto();
   return card;
+}
+
+/* ------------------------------ Series combinadas ------------------------------ */
+const NOMBRE_BLOQUE = (n) => (n === 2 ? 'Biserie' : n === 3 ? 'Triserie' : 'Circuito');
+
+/** Bloques en el orden de la rutina: [{ bloque, items:[{it, i}] }] (un ejercicio suelto es un bloque de 1). */
+function bloquesDe(ses) {
+  const out = [];
+  ses.ejercicios.forEach((it, i) => {
+    const ult = out[out.length - 1];
+    if (it.bloque && ult && ult.bloque === it.bloque) ult.items.push({ it, i });
+    else out.push({ bloque: it.bloque || '', items: [{ it, i }] });
+  });
+  return out;
+}
+
+function tarjetasConBloques(ses) {
+  let letra = 0;
+  return bloquesDe(ses).map((b) => {
+    if (b.items.length < 2) {
+      b.items[0].it.etiqueta = '';
+      return tarjetaEjercicio(ses, b.items[0].it, b.items[0].i);
+    }
+    const L = String.fromCharCode(65 + letra++);
+    b.items.forEach((x, k) => { x.it.etiqueta = L + (k + 1); });
+    const desc = Math.max(...b.items.map((x) => Number(x.it.descanso) || 0));
+    return h('div', { class: 'bloque-ej', role: 'group', 'aria-label': `${NOMBRE_BLOQUE(b.items.length)} ${L}` },
+      h('div', { class: 'bloque-cab' },
+        h('b', null, `${NOMBRE_BLOQUE(b.items.length)} ${L}`),
+        h('span', { class: 'muted small' }, `Haz una serie de cada uno seguido, sin descanso. Al terminar la ronda descansa ${minSeg(desc)}.`)),
+      b.items.map((x) => tarjetaEjercicio(ses, x.it, x.i)));
+  });
+}
+
+/** En una serie combinada: pasa al siguiente ejercicio sin descanso; al cerrar la ronda, descansa. */
+function descansoEnBloque(ses, it) {
+  const del = ses.ejercicios.filter((x) => x.bloque === it.bloque);
+  const k = del.indexOf(it);
+  const ronda = it.hechas.length;
+  const siguiente = del.slice(k + 1).find((x) => x.hechas.length < ronda && x.hechas.length < Math.max(x.series, 0) + 1)
+    || del.find((x) => x !== it && x.hechas.length < ronda);
+  if (siguiente) {
+    detenerDescanso();
+    const ej = ejercicioPorId(siguiente.ejercicioId);
+    toast(`Sin descanso: ahora ${siguiente.etiqueta ? siguiente.etiqueta + ' · ' : ''}${ej.nombre}`);
+    const card = document.getElementById('ex-' + siguiente.seId);
+    if (card) card.scrollIntoView({ block: 'start', behavior: 'smooth' });
+    return;
+  }
+  const quedan = del.some((x) => x.hechas.length < x.series);
+  const desc = Math.max(...del.map((x) => Number(x.descanso) || 0));
+  if (quedan || ses.ejercicios.indexOf(del[del.length - 1]) < ses.ejercicios.length - 1) {
+    iniciarDescanso(desc, `ronda ${ronda} de ${NOMBRE_BLOQUE(del.length).toLowerCase()}`);
+    const primero = del.find((x) => x.hechas.length < x.series);
+    const card = primero && document.getElementById('ex-' + primero.seId);
+    if (card) card.scrollIntoView({ block: 'start', behavior: 'smooth' });
+  }
+}
+
+/** Elige 2 a 5 ejercicios en el orden en que los harás: 2 = biserie, 3 = triserie, 4 o más = circuito. */
+function abrirCombinar(ses) {
+  abrirModal('Combinar ejercicios', (cerrar) => {
+    const sel = [];
+    const lista = h('ul', { class: 'combinar-lista' });
+    const info = h('p', { class: 'note', 'aria-live': 'polite' });
+    const pintar = () => {
+      lista.replaceChildren(...ses.ejercicios.map((it) => {
+        const ej = ejercicioPorId(it.ejercicioId);
+        const pos = sel.indexOf(it.seId);
+        return h('li', null, h('button', {
+          type: 'button', class: 'combinar-op' + (pos >= 0 ? ' on' : ''), 'aria-pressed': String(pos >= 0),
+          onclick: () => {
+            if (pos >= 0) sel.splice(pos, 1);
+            else if (sel.length >= 5) { toast('Máximo 5 ejercicios por circuito', true); return; }
+            else sel.push(it.seId);
+            pintar();
+          },
+        }, h('span', { class: 'num-sel' }, pos >= 0 ? String(pos + 1) : ''), pic(ej.imagenes[0], 's64'),
+        h('span', { class: 't' }, h('b', null, ej.nombre), h('small', null, it.bloque ? 'Ya está en una serie combinada' : textoSeries(it)))));
+      }));
+      info.textContent = sel.length < 2 ? 'Toca los ejercicios en el orden en que los harás.' : `${NOMBRE_BLOQUE(sel.length)}: ${sel.length} ejercicios seguidos y luego descansas.`;
+    };
+    pintar();
+    return h('div', null,
+      h('p', { class: 'note', style: 'margin-top:0' }, 'Haces una serie de cada uno sin descansar entre ellos, y descansas al terminar la ronda. La próxima vez que te toquen juntos, la app ya los trae combinados.'),
+      lista, info,
+      h('div', { class: 'btns' },
+        h('button', { type: 'button', class: 'secondary', onclick: cerrar }, 'Cancelar'),
+        h('button', { type: 'button', class: 'dark', onclick: accion(async () => {
+          if (sel.length < 2) throw new Error('Elige al menos 2 ejercicios.');
+          const r = await api('apiAgruparEjercicios', S.token, ses.sesionId, sel);
+          cerrar();
+          toast(`${NOMBRE_BLOQUE(sel.length)} lista`);
+          pintarSesion(r, true);
+        }) }, 'Combinar')));
+  });
 }
 
 function actualizarProgreso(ses) {
@@ -4419,7 +4687,9 @@ function pintarSesion(ses, conservarScroll) {
       'Llegas con poca energía o con dolor. Hoy deja 2 o 3 repeticiones en reserva y no busques récords; si algo duele, cámbialo o detente.')) : null,
     h('div', { class: 'progress-line' }, h('span', { id: 'prog-t' }), h('span', null, 'Toca la imagen para ver cómo se hace')),
     h('div', { class: 'progress-bar' }, h('i', { id: 'prog-b', style: 'width:0' })),
-    ses.ejercicios.map((it, i) => tarjetaEjercicio(ses, it, i)),
+    ses.ejercicios.length >= 2 ? h('button', { type: 'button', class: 'secondary combinar-btn', onclick: () => abrirCombinar(ses) },
+      icon('layers'), 'Combinar ejercicios (biserie, triserie…)') : null,
+    tarjetasConBloques(ses),
     h('section', { class: 'ex-card' },
       h('div', { class: 'ex-top' }, cardioEj ? h('span', { onclick: () => abrirEjercicio(cardioEj) }, pic(cardioEj.imagenes[0], '')) : pic(null, ''),
         h('div', { class: 't' }, h('span', { class: 'orden' }, 'Al final'), h('h3', null, `Cardio: ${ses.cardio.nombre}`),
@@ -4642,8 +4912,23 @@ function vistaPerfil() {
       fila('download', 'Descargar mis datos', accion(exportarDatos)),
       fila('logout', 'Cerrar sesión', accion(cerrarSesion)),
       fila('trash', 'Eliminar mi cuenta', abrirEliminarCuenta, 'danger-row'))),
+    seccionVersion(),
     h('p', { class: 'note', style: 'text-align:center;margin-top:24px' },
       'GymTracker no sustituye la opinión de un médico, nutriólogo o entrenador. Si sientes dolor, detente.'));
+}
+
+/** Qué versión tienes y buscar una nueva (en iPhone la app instalada no siempre se entera sola). */
+function seccionVersion() {
+  if (!window.GymLocal || !GymLocal.buscarVersion) return null;
+  const buscar = accionOcupada('Buscando…', async () => {
+    if (!navigator.onLine) throw new Error('Necesitas internet para buscar una versión nueva.');
+    const hay = await GymLocal.buscarVersion();
+    if (!hay) toast('Ya tienes la versión más reciente');
+    else toast('Encontré una versión nueva: se está instalando');
+  });
+  return h('div', { class: 'version-app' },
+    h('span', { class: 'muted small' }, `Versión ${GymLocal.version}`),
+    h('button', { type: 'button', class: 'secondary small-btn', onclick: buscar }, 'Buscar actualización'));
 }
 
 /** Recordatorio por correo: encendido/apagado y hora. */
